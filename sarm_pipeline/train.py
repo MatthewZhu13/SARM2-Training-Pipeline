@@ -9,6 +9,7 @@ Metrics go to <run>/<model>/metrics.jsonl.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import time
@@ -21,7 +22,7 @@ from torch.utils.data import DataLoader
 
 from . import sarm2
 from .config import Config
-from .dataset import Cache, WindowDataset, fixed_anchors, load_cache
+from .dataset import Cache, WindowDataset, build_manifest, fixed_anchors, load_cache
 from .embed import pick_device
 
 
@@ -30,10 +31,20 @@ def run_dir(cfg: Config) -> Path:
 
 
 def load_split(cfg: Config) -> dict[str, list[int]]:
+    """The saved split. With split.exclude_episodes_file, the listed episodes are removed from every part
+    (train, val, test) before anything uses them; the assignment of the remaining episodes is unchanged."""
     path = Path(cfg.split.file)
     if not path.exists():
         raise FileNotFoundError(f"{path} missing; run the `prep` step first")
-    return json.loads(path.read_text())
+    split = json.loads(path.read_text())
+    ex = cfg.split.get("exclude_episodes_file")
+    if ex:
+        listed = json.loads(Path(ex).read_text())
+        drop = set(listed.get("incomplete", []) if isinstance(listed, dict) else listed)
+        for part in ("train", "val", "test"):
+            split[part] = [e for e in split[part] if e not in drop]
+        split["excluded"] = sorted(drop)
+    return split
 
 
 def setup(cfg: Config) -> tuple[torch.device, dict, Cache]:
@@ -173,22 +184,57 @@ def _loader(ds: WindowDataset, batch_size: int, cfg: Config, shuffle: bool) -> D
                       persistent_workers=workers > 0, pin_memory=torch.cuda.is_available())
 
 
+def _drop_excluded(cfg: Config, episodes: list[int], who: str) -> list[int]:
+    """train.exclude_episodes_file: episodes never trained on (e.g. the `incomplete` list of labels/smooth_*.json:
+    failed demos and episodes whose labels miss a stage)."""
+    path = cfg.train.get("exclude_episodes_file")
+    if not path:
+        return episodes
+    listed = json.loads(Path(path).read_text())
+    drop = set(listed.get("incomplete", listed.get("episodes", [])) if isinstance(listed, dict) else listed)
+    kept = [e for e in episodes if e not in drop]
+    print(f"[{who}] excluding {len(episodes) - len(kept)} episodes listed in {path}")
+    return kept
+
+
+def input_kwargs(cfg: Config) -> dict:
+    """WindowDataset options that change the model's inputs (must match between training and labeling)."""
+    return {"elapsed_time": bool(cfg.window.get("elapsed_time", False)), "fps": int(cfg.get("fps", 30))}
+
+
+def class_weights(cfg: Config, cache: Cache, episodes: list[int], device) -> torch.Tensor | None:
+    """stage_model.class_weight: "sqrt_inv" weights each stage by 1/sqrt(its share of training frames),
+    normalised so the average frame weight is 1 (short stages like the slide count more)."""
+    if cfg.stage_model.get("class_weight", "none") != "sqrt_inv":
+        return None
+    rows = np.concatenate([np.arange(cache.row_start[e], cache.row_start[e] + cache.length[e]) for e in episodes])
+    counts = np.bincount(cache.stage[rows], minlength=len(cache.stage_names)).astype(np.float64)
+    freq = counts / counts.sum()
+    w = np.where(counts > 0, 1.0 / np.sqrt(np.maximum(freq, 1e-9)), 0.0)
+    w = w / (freq * w).sum()
+    print("[weights] stage class weights", np.round(w, 2).tolist())
+    return torch.tensor(w, dtype=torch.float32, device=device)
+
+
 def train_stage(cfg: Config, resume: bool = False) -> dict:
     device, split, cache = setup(cfg)
     w = cfg.window
-    torch.manual_seed(cfg.split.seed)
-    train_ds = WindowDataset(cache, split["train"], "stage", w.n_obs_steps, w.frame_gap,
-                             stage_window=cfg.stage_model.window)
-    val_ds = WindowDataset(cache, split["val"], "stage", w.n_obs_steps, w.frame_gap,
+    torch.manual_seed(int(cfg.train.get("seed", cfg.split.seed)))   # train.seed: repeat runs, same split + val set
+    stage_eps = _drop_excluded(cfg, split["train"], "stage")
+    train_ds = WindowDataset(cache, stage_eps, "stage", w.n_obs_steps, w.frame_gap,
+                             stage_window=cfg.stage_model.window, **input_kwargs(cfg),
+                             soft_boundary_s=float(cfg.stage_model.get("soft_boundary_s", 0.0)))
+    val_ds = WindowDataset(cache, split["val"], "stage", w.n_obs_steps, w.frame_gap, **input_kwargs(cfg),
                            anchors=fixed_anchors(cache, split["val"], cfg.train.val_anchors, cfg.split.seed))
     emb_dim = next(iter(cache.emb.values())).shape[1]
-    model = sarm2.build_stage_model(cfg, emb_dim, cache.state.shape[1], len(cache.cameras)).to(device)
+    model = sarm2.build_stage_model(cfg, emb_dim, sarm2.state_dim(cfg, cache), len(cache.cameras)).to(device)
+    cw = class_weights(cfg, cache, stage_eps, device)
     groups = sarm2.stage_groups(cfg).to(device)
     alpha_class = float(cfg.stage_model.alpha_class_loss)
     val_loader = _loader(val_ds, 256, cfg, shuffle=False)
 
     def step_fn(batch):
-        return sarm2.stage_loss(model, batch, groups, alpha_class)
+        return sarm2.stage_loss(model, batch, groups, alpha_class, cw)
 
     def val_fn():
         losses, correct, n = [], 0, 0
@@ -212,22 +258,64 @@ def load_stage_model(cfg: Config, cache: Cache, device: torch.device, path: Path
     if not path.exists():
         raise FileNotFoundError(f"{path} missing; train the stage estimator first")
     emb_dim = next(iter(cache.emb.values())).shape[1]
-    model = sarm2.build_stage_model(cfg, emb_dim, cache.state.shape[1], len(cache.cameras)).to(device)
+    model = sarm2.build_stage_model(cfg, emb_dim, sarm2.state_dim(cfg, cache), len(cache.cameras)).to(device)
     model.load_state_dict(torch.load(path, map_location=device)["models"]["stage"])
     return model
+
+
+def _manifest(cfg: Config, ds: WindowDataset, train_eps: list[int]) -> dict:
+    """Load or build runs/<run>/reward/augment_manifest.npz (see dataset.build_manifest)."""
+    w = cfg.window
+    seed = int(w.get("augment_seed", cfg.split.seed))
+    variants = int(w.get("augment_variants", 3))
+    settings = {"seed": seed, "variants": variants, "episodes": sorted(int(e) for e in train_eps),
+                "n_obs_steps": int(w.n_obs_steps), "frame_gap": int(w.frame_gap),
+                "rewind": [int(w.max_rewind_steps), float(w.rewind_prob)],
+                "stall_prob": float(w.get("stall_prob", 0.0)), "splice_prob": float(w.get("splice_prob", 0.0)),
+                "splice_s": list(w.get("splice_s", (5.0, 30.0)))}
+    out = run_dir(cfg) / "reward"
+    out.mkdir(parents=True, exist_ok=True)
+    path, meta_path = out / "augment_manifest.npz", out / "augment_manifest.json"
+    if path.exists() and meta_path.exists() and json.loads(meta_path.read_text())["settings"] == settings:
+        z = np.load(path)
+        m = {k: z[k] for k in ("anchor", "frames", "targets", "kind")}
+        print(f"[reward] reusing {path} ({len(m['anchor'])} samples)")
+        return m
+    t0 = time.time()
+    m = build_manifest(ds, seed, variants)
+    np.savez_compressed(path, **{k: m[k] for k in ("anchor", "frames", "targets", "kind")})
+    names = ["none", "rewind", "stall", "splice"]
+    counts = {names[k]: int((m["kind"] == k).sum()) for k in range(4)}
+    digest = hashlib.sha256(m["frames"].tobytes() + m["targets"].tobytes()).hexdigest()
+    meta_path.write_text(json.dumps({"settings": settings, "samples": len(m["anchor"]), "counts": counts,
+                                     "sha256_frames_targets": digest}, indent=1))
+    print(f"[reward] built {path}: {len(m['anchor'])} samples {counts} in {time.time() - t0:.0f}s")
+    return m
 
 
 def train_reward(cfg: Config, resume: bool = False) -> dict:
     device, split, cache = setup(cfg)
     w, rm = cfg.window, cfg.reward_model
-    torch.manual_seed(cfg.split.seed)
-    train_ds = WindowDataset(cache, split["train"], "reward", w.n_obs_steps, w.frame_gap,
-                             max_rewind_steps=w.max_rewind_steps, rewind_prob=w.rewind_prob)
-    val_ds = WindowDataset(cache, split["val"], "reward", w.n_obs_steps, w.frame_gap,
+    torch.manual_seed(int(cfg.train.get("seed", cfg.split.seed)))   # train.seed: repeat runs, same split + val set
+    train_eps = _drop_excluded(cfg, split["train"], "reward")
+    if rm.get("train_episodes_file"):            # e.g. smooth episodes only (sarm_pipeline/smoothness.py)
+        listed = json.loads(Path(rm.train_episodes_file).read_text())
+        keep = set(listed["episodes"] if isinstance(listed, dict) else listed)   # labels/smooth_*.json or a list
+        train_eps = [e for e in train_eps if e in keep]
+        print(f"[reward] training on {len(train_eps)}/{len(split['train'])} train episodes from {rm.train_episodes_file}")
+    train_ds = WindowDataset(cache, train_eps, "reward", w.n_obs_steps, w.frame_gap,
+                             max_rewind_steps=w.max_rewind_steps, rewind_prob=w.rewind_prob,
+                             stall_prob=float(w.get("stall_prob", 0.0)), splice_prob=float(w.get("splice_prob", 0.0)),
+                             splice_s=tuple(w.get("splice_s", (5.0, 30.0))), **input_kwargs(cfg),
+                             soft_boundary_s=float(cfg.stage_model.get("soft_boundary_s", 0.0)))
+    if w.get("augment_manifest"):                # fixed, seeded augmented training set (reproducible, inspectable)
+        train_ds.use_manifest(_manifest(cfg, train_ds, train_eps))
+    val_ds = WindowDataset(cache, split["val"], "reward", w.n_obs_steps, w.frame_gap, **input_kwargs(cfg),
                            anchors=fixed_anchors(cache, split["val"], cfg.train.val_anchors, cfg.split.seed))
     emb_dim = next(iter(cache.emb.values())).shape[1]
     stage_model = load_stage_model(cfg, cache, device)
-    reward_model = sarm2.build_reward_model(cfg, emb_dim, cache.state.shape[1], len(cache.cameras)).to(device)
+    reward_model = sarm2.build_reward_model(cfg, emb_dim, sarm2.state_dim(cfg, cache), len(cache.cameras)).to(device)
+    cw = class_weights(cfg, cache, train_eps, device)
     finetune = bool(rm.finetune_stage_model)
     if not finetune:
         for p in stage_model.parameters():
@@ -245,7 +333,7 @@ def train_reward(cfg: Config, resume: bool = False) -> dict:
         if not finetune:
             stage_model.eval()
         out = forward(batch, finetune)
-        return sarm2.reward_loss(out, batch, groups, rm.moe.alpha_auxiliary, finetune, rm.stage_loss_weight)
+        return sarm2.reward_loss(out, batch, groups, rm.moe.alpha_auxiliary, finetune, rm.stage_loss_weight, cw)
 
     def val_fn():
         se, n_slots, abs_err, correct, n = 0.0, 0, 0.0, 0, 0

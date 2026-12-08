@@ -170,3 +170,104 @@ def test_v21_reader_resamples_to_pipeline_fps(tmp_path):
     pm = ds.pointer_map([102], {"top": "observation.images.top"})
     assert pm.loc[0, "video_frames"] == frames.tolist() and pm.loc[0, "native_fps"] == 50
     assert str(ds.video_path("observation.images.top", 0, 102)).endswith("observation.images.top/episode_000002.mp4")
+
+
+def test_stall_and_splice_augmentation():
+    torch.manual_seed(0)
+    c = _toy_cache()
+    stall = WindowDataset(c, [0, 1], "reward", 6, 30, max_rewind_steps=3, rewind_prob=1.0, stall_prob=1.0,
+                          anchors=np.array([350]))
+    for _ in range(5):
+        item = stall[0]
+        p = item["progress"][:int(item["length"])].numpy()
+        assert int(item["length"]) == 7                                # no rewind on stall samples
+        assert p[-1] == p[-2] and p[-1] < c.progress[350]               # frozen tail: flat, held at an earlier moment
+    splice = WindowDataset(c, [0, 1], "reward", 6, 30, splice_prob=1.0, splice_s=(5.0, 10.0),
+                           anchors=np.array([390]))
+    item = splice[0]
+    p = item["progress"][:int(item["length"])].numpy()
+    assert int(item["length"]) == 7
+    assert p[6] < p[5] and c.progress[390 - 300] <= p[6] <= c.progress[390 - 150]   # anchor 5-10 s back
+
+
+def test_probe_edits_and_metrics():
+    import pandas as pd
+    from sarm_pipeline.probes import edit_rows, probe_metrics
+    rng = np.random.default_rng(0)
+    shown, truth, info = edit_rows(1000, "freeze", rng)
+    assert len(shown) == 1600 and (truth[400:1000] == 400).all() and abs(shown[400:1000] - 400).max() <= 3
+    shown, truth, info = edit_rows(1000, "reverse", rng)
+    assert shown[-1] == 400 and info["peak"] == 599
+    shown, _, info = edit_rows(1000, "splice", rng)
+    assert shown[600] == 300 and len(shown) == 600 + 700
+    # a perfect predictor (prediction = label) has zero error on every probe
+    lab = np.linspace(0, 1, 1000)
+    rows = []
+    for pid, kind in ((11, "freeze"), (12, "reverse"), (13, "truncate"), (14, "splice")):
+        shown, truth, info = edit_rows(1000, kind, rng)
+        rows.append(pd.DataFrame({"episode_index": pid, "frame_index": np.arange(len(shown)),
+                                  "progress_pred": lab[truth], "progress_label": lab[truth]}))
+    meta = pd.DataFrame([{"probe": 11, "episode": 1, "kind": "freeze", "hold": (400, 1000)},
+                         {"probe": 12, "episode": 1, "kind": "reverse", "peak": 599, "end": 799},
+                         {"probe": 13, "episode": 1, "kind": "truncate"},
+                         {"probe": 14, "episode": 1, "kind": "splice", "jump": 600}]).set_index("probe")
+    m = probe_metrics(pd.concat(rows), meta)
+    assert (m["error"] < 0.02).all(), m
+
+
+def test_augment_manifest_is_reproducible():
+    from sarm_pipeline.dataset import build_manifest
+    c = _toy_cache()
+    mk = lambda: WindowDataset(c, [0, 1], "reward", 6, 30, max_rewind_steps=3, rewind_prob=0.8,
+                               stall_prob=0.2, splice_prob=0.2)
+    a, b = build_manifest(mk(), seed=5, variants=2), build_manifest(mk(), seed=5, variants=2)
+    assert all((a[k] == b[k]).all() for k in ("anchor", "frames", "targets", "kind"))
+    assert set(np.unique(a["kind"])) == {0, 1, 2, 3}
+    ds = mk()
+    ds.use_manifest(a)
+    assert len(ds) == 2 * 700
+    i = int(np.flatnonzero(a["kind"] == 2)[0])                    # a stall sample: flat targets at its tail
+    p = ds[i]["progress"][:int(ds[i]["length"])].numpy()
+    assert p[-1] == p[-2]
+    assert not (build_manifest(mk(), seed=6, variants=2)["frames"] == a["frames"]).all()
+
+
+def test_split_exclusion_removes_from_every_part(tmp_path):
+    import json as _json
+    from sarm_pipeline.train import load_split
+    (tmp_path / "split.json").write_text(_json.dumps({"train": [1, 2, 3], "val": [4, 5], "test": [6, 7]}))
+    (tmp_path / "ex.json").write_text(_json.dumps({"episodes": [1], "incomplete": [2, 5, 7]}))
+    cfg = load_config(ROOT / "configs/smoke.yaml", [f"split.file={tmp_path / 'split.json'}",
+                                                     f"split.exclude_episodes_file={tmp_path / 'ex.json'}"])
+    s = load_split(cfg)
+    assert s["train"] == [1, 3] and s["val"] == [4] and s["test"] == [6]
+
+
+def test_soft_boundary_targets_and_elapsed_time():
+    c = _toy_cache()
+    c.stage[:] = 0
+    c.stage[200:400] = 1                                            # episode 0: stage 0 then stage 1 at frame 200
+    ds = WindowDataset(c, [0], "stage", 6, 30, soft_boundary_s=1.0, elapsed_time=True, anchors=np.array([200, 185, 100, 215]))
+    t200, t185, t100, t215 = (ds[i]["stage_soft"].numpy() for i in range(4))
+    assert t200[1] == pytest.approx(0.5) and t200[0] == pytest.approx(0.5)       # exactly at the change
+    assert t185[0] == pytest.approx(0.75) and t185[1] == pytest.approx(0.25)     # 15 frames before (0.5 s of 1 s)
+    assert t100[0] == 1.0 and t215[1] == pytest.approx(0.75)
+    item = ds[2]
+    assert item["state"].shape[1] == 17                                         # 16 state + elapsed
+    np.testing.assert_allclose(item["state"][-1, -1].item(), 100 / 30 / 60, rtol=1e-5)
+    # stall augmentation: frames frozen, but the clock keeps running
+    rw = WindowDataset(c, [0, 1], "reward", 6, 30, stall_prob=1.0, elapsed_time=True, anchors=np.array([350]))
+    el = rw[0]["state"][:7, -1].numpy()
+    assert (np.diff(el) > 0).all() and el[-1] == pytest.approx(350 / 30 / 60)
+
+
+def test_class_weights_favour_rare_stages():
+    from sarm_pipeline.train import class_weights
+    c = _toy_cache()
+    c.stage[:] = 0
+    c.stage[:70] = 1                                                # stage 1 is rare (10% of frames)
+    cfg = load_config(ROOT / "configs/smoke.yaml", ["stage_model.class_weight=sqrt_inv"])
+    w = class_weights(cfg, c, [0, 1], "cpu").numpy()
+    assert w[1] > w[0] and w[2] == 0
+    freq = np.array([0.9, 0.1, 0, 0])
+    assert (freq * w).sum() == pytest.approx(1.0)

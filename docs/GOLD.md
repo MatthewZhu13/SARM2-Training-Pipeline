@@ -1,8 +1,16 @@
-# Hand stage labels (`labels/test_gold_v2.json`, `labels/hand_train.json`)
+# Claude stage labels (`labels/test_gold_v2.json`, `labels/hand_train.json`)
+
+> **Who made these labels.** "Claude labels" are stage boundaries written by Claude (Anthropic's vision-language
+> model) while viewing contact sheets: grids of timestamped top-camera thumbnails, 1 frame/s here (2 s for the client
+> data). No person labeled or checked them. They are VLM labels, made more carefully than the dataset's own (written
+> rule, whole episode in view, no model output shown). File names still say `hand` (`hand_train.json`,
+> `es_hand_*`, `sarm_hand`) for history. Every accuracy number against them measures agreement with Claude's reading
+> of the rule, not verified ground truth. The accepted vs rejected result (`docs/RESULTS.md` section 2) does not
+> depend on them.
 
 The dataset's `dense_subtask` stage labels are mostly templates (see `docs/SNAGS.md`). Against the
 video they are a median 3–5 s early at every boundary. A test score against them measures agreement
-with the template, not with the video. This file records how the hand labels were made, so they can
+with the template, not with the video. This file records how the Claude labels were made, so they can
 be audited, extended or redone by someone else.
 
 ## Stage boundaries (rule)
@@ -31,13 +39,13 @@ blind with this rule gives 13, 16, 24, 37 s.
 - `labels/hand_train.json`: 50 episodes drawn at random (seed 7): 40 from train, 10 from val. 40 of
   them are labeled (31 train, 9 val); 10 are `unclear` (`_unclear`).
 - `unclear` is almost always the off-angle camera setup with the grey shirt (e.g. 578, 584, 596,
-  803, 818), where the fold state cannot be read at 1 s. Those episodes are not scored, and the hand
+  803, 818), where the fold state cannot be read at 1 s. Those episodes are not scored, and the training
   set contains none of them, so accuracy on that setup is unknown.
 - To check or redo a label, view the episode at 1 fps and apply the rule. The test file stores
   [start, end) seconds per stage; the train file stores frames in the cache's `segments.json` format.
 
 ## Consistency
-- Labeler vs themselves: 23 test episodes were labeled twice. The first pass (v1, below) had a
+- Labeler vs itself: 23 test episodes were labeled twice. The first pass (v1, below) had a
   model's prediction visible; the second was blind. Median difference 0 s at all four boundaries;
   mean absolute difference 1.7, 0.9, 0.7, 2.2 s. The stage 5 start (when the halving counts as done)
   is the least repeatable: 65% within 2 s.
@@ -50,9 +58,9 @@ blind with this rule gives 13, 16, 24, 37 s.
 |---|---|---|---|
 | `es_v1` | dataset | 75.5% | |
 | `es_pseudo80` | dataset + out-of-fold pseudo-labels | 81.1% | 84.6% |
-| `es_hand_s0/1/2` | hand labels only (31 train eps) | 91.0–91.3% | |
-| `es_hand_ens` (3 seeds) | hand labels only | **91.4%** | 94.7% |
-| `es_self_s0/1/2` | self-training: `es_hand_ens` labels for all 406 train/val eps, hand labels where they exist (`labels/pseudo_hand_ens.json`) | 91.0–91.4% | 94.6–94.7% |
+| `es_hand_s0/1/2` | Claude labels only (31 train eps) | 91.0–91.3% | |
+| `es_hand_ens` (3 seeds) | Claude labels only | **91.4%** | 94.7% |
+| `es_self_s0/1/2` | self-training: `es_hand_ens` labels for all 406 train/val eps, Claude labels where they exist (`labels/pseudo_hand_ens.json`) | 91.0–91.4% | 94.6–94.7% |
 | `es_self_ens` (3 seeds) | same | 91.3% | 94.7% |
 | `es_self` + `es_hand` (6 models) | | 91.5% | 94.7% |
 

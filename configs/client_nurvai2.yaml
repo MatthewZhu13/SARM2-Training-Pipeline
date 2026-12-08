@@ -44,3 +44,7 @@ reward_model:
 episode_stage:
   only_override_episodes: false
   epochs: 200
+
+smoothness:                               # state has no names; inferred from the data (docs/CLIENT.md):
+  gripper_dims: [20, 27]                  # 3 blocks of 14 (7 per arm); these two sit at either extreme 60% of the time
+  joint_dims: [14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26]

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folding Label Review</title>
+<style>
+:root{--bg:#fafafa;--fg:#1d1d1f;--muted:#6b6b70;--card:#fff;--line:#e2e2e6;--accent:#2a6fdb;--ok:#1b9e4b;--warn:#c77700}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ececf0;--muted:#9a9aa2;--card:#1d1d21;--line:#2e2e34;--accent:#6fa0ff;--ok:#4fcf7d;--warn:#f0a83a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 8px 0 0}button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}#count{color:var(--muted);font-size:13px}
+main{max-width:1280px;margin:0 auto;padding:16px}.rule{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.rule ol{margin:6px 0 0 18px;padding:0}.ep{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:18px}
+.ep h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:center}.done{color:var(--ok);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px}
+.f{position:relative;cursor:zoom-in}.f img{width:100%;display:block;border-radius:3px}.f span{position:absolute;left:3px;top:3px;background:rgba(0,0,0,.7);color:#ffd84d;font-size:11px;padding:0 4px;border-radius:3px}
+.form{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px;align-items:center}.form label{font-size:13px;color:var(--muted)}
+.form input[type=number]{width:72px;font:inherit;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.form input[type=text]{min-width:260px;flex:1;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10}#zoom img{max-width:94vw;max-height:88vh}
+#zoom span{position:absolute;top:12px;left:16px;color:#ffd84d;font-size:16px}.hidden{display:none}
+@media (max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+</style></head><body>
+<header><h1>Folding Label Review</h1><button id="tabStage" class="on">1 · Stage times (12)</button><button id="tabSmooth">2 · Smoothness (30)</button>
+<span id="count"></span><span style="flex:1"></span><button id="export">Export answers (JSON)</button></header>
+<main>
+<section id="stage">
+ <div class="rule"><b>Task:</b> for each episode, type the second where each stage <i>starts</i>. Stage 1 starts at 0.
+ <b>Rule:</b> a stage starts on the first frame where the previous stage's result is in place; idle time and the reach for the next grasp belong to the next stage; a redone step belongs to the stage being redone.
+ <ol><li>First fold with both arms: top edge folded down</li><li>Slide t-shirt closer — starts when the first fold is placed (fold line visible, flap down)</li>
+ <li>Second fold with both arms — starts when the slide is done (shirt up against the robot edge)</li><li>Third fold with one arm — starts when the long strip is formed</li>
+ <li>Final fold into a square — starts when the strip is halved</li></ol>Tick <i>unclear</i> if you can't tell. Click a frame to enlarge.</div>
+ <div id="stageList"></div></section>
+<section id="smooth" class="hidden">
+ <div class="rule"><b>Task:</b> is this a <i>smooth</i> run — the robot works through the fold without stalls (nothing happening for a while), retries (undoing or redoing a fold), or repeated failed grasps? Mark what you see. These are shuffled; some are smooth, some not.</div>
+ <div id="smoothList"></div></section>
+</main>
+<div id="zoom"><span></span><img alt=""></div>
+<script>
+const M = {"stage_episodes": [657, 680, 699, 706, 740, 779, 828, 841, 888, 931, 958, 968], "smooth_episodes": [775, 640, 762, 804, 620, 704, 559, 542, 660, 670, 940, 592, 557, 873, 622, 755, 847, 545, 583, 890, 589, 809, 659, 930, 978, 882, 605, 884, 783, 689], "seconds": {"542": 71, "545": 70, "557": 47, "559": 73, "583": 55, "589": 83, "592": 71, "605": 47, "620": 48, "622": 48, "640": 93, "657": 63, "659": 57, "660": 59, "670": 37, "680": 42, "689": 63, "699": 62, "704": 65, "706": 51, "740": 64, "755": 74, "762": 89, "775": 48, "779": 57, "783": 63, "804": 71, "809": 62, "828": 67, "841": 76, "847": 45, "873": 55, "882": 57, "884": 37, "888": 35, "890": 45, "930": 57, "931": 68, "940": 53, "958": 58, "968": 70, "978": 50}, "stage_names": ["Do first fold with both arms", "Slide t-shirt closer", "Do second fold with both arms", "Do third fold with one arm", "Do final fold with one arm to make a nice square folded t-shirt"]};
+const KEY = "fold-review-v1";
+let A = {}; try { A = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} ; count(); };
+function frames(ep){ const n = M.seconds[ep]; let h = '<div class="grid">';
+  for (let s = 0; s < n; s++){ const src = `frames/ep${ep}/t${String(s).padStart(3,"0")}.jpg`;
+    h += `<div class="f" data-src="${src}" data-t="${s}s"><img loading="lazy" src="${src}" alt="t=${s}s"><span>${s}s</span></div>`; }
+  return h + "</div>"; }
+function stageCard(ep, i){ const a = A["stage_"+ep] || {}; let f = "";
+  for (let k = 2; k <= M.stage_names.length; k++) f += `<label>Stage ${k} starts (s) <input type="number" min="0" step="1" data-k="${k}" value="${a["s"+k] ?? ""}"></label>`;
+  return `<div class="ep" data-ep="${ep}" data-kind="stage"><h2>Episode ${i+1} of ${M.stage_episodes.length} <small style="color:var(--muted)">(#${ep}, ${M.seconds[ep]} s)</small><span class="done"></span></h2>${frames(ep)}
+   <div class="form">${f}<label><input type="checkbox" data-f="unclear" ${a.unclear?"checked":""}> unclear</label><input type="text" data-f="note" placeholder="note (optional)" value="${a.note||""}"></div></div>`; }
+function smoothCard(ep, i){ const a = A["smooth_"+ep] || {}; const r = v => a.verdict===v?"checked":"";
+  const c = v => (a.issues||[]).includes(v)?"checked":"";
+  return `<div class="ep" data-ep="${ep}" data-kind="smooth"><h2>Run ${i+1} of ${M.smooth_episodes.length} <small style="color:var(--muted)">(#${ep}, ${M.seconds[ep]} s)</small><span class="done"></span></h2>${frames(ep)}
+   <div class="form"><label><input type="radio" name="v${ep}" value="smooth" ${r("smooth")}> smooth</label><label><input type="radio" name="v${ep}" value="not_smooth" ${r("not_smooth")}> not smooth</label><label><input type="radio" name="v${ep}" value="unsure" ${r("unsure")}> unsure</label>
+   <span style="width:12px"></span><label><input type="checkbox" data-i="stall" ${c("stall")}> stall</label><label><input type="checkbox" data-i="retry" ${c("retry")}> retry / undo</label><label><input type="checkbox" data-i="regrasp" ${c("regrasp")}> failed grasps</label><label><input type="checkbox" data-i="other" ${c("other")}> other</label>
+   <input type="text" data-f="note" placeholder="what / when (e.g. stall 40-60 s)" value="${a.note||""}"></div></div>`; }
+document.getElementById("stageList").innerHTML = M.stage_episodes.map(stageCard).join("");
+document.getElementById("smoothList").innerHTML = M.smooth_episodes.map(smoothCard).join("");
+function read(card){ const ep = card.dataset.ep, kind = card.dataset.kind, a = {};
+  if (kind === "stage"){ card.querySelectorAll("input[data-k]").forEach(x => { if (x.value !== "") a["s"+x.dataset.k] = Number(x.value); });
+    a.unclear = card.querySelector('[data-f="unclear"]').checked; }
+  else { const v = card.querySelector("input[type=radio]:checked"); if (v) a.verdict = v.value;
+    a.issues = [...card.querySelectorAll("input[data-i]:checked")].map(x => x.dataset.i); }
+  a.note = card.querySelector('[data-f="note"]').value; A[kind+"_"+ep] = a; save(); mark(card); }
+function complete(card){ const a = A[card.dataset.kind+"_"+card.dataset.ep] || {};
+  return card.dataset.kind === "stage" ? (a.unclear || [2,3,4,5].slice(0, M.stage_names.length-1).every(k => a["s"+k] !== undefined)) : !!a.verdict; }
+function mark(card){ card.querySelector(".done").textContent = complete(card) ? "✓ done" : ""; }
+function count(){ const cards = [...document.querySelectorAll(".ep")]; const s = cards.filter(c => c.dataset.kind==="stage" && complete(c)).length;
+  const m = cards.filter(c => c.dataset.kind==="smooth" && complete(c)).length;
+  document.getElementById("count").textContent = `stages ${s}/${M.stage_episodes.length} · smoothness ${m}/${M.smooth_episodes.length}`; }
+document.querySelectorAll(".ep").forEach(c => { c.addEventListener("input", () => read(c)); c.addEventListener("change", () => read(c)); mark(c); });
+count();
+const z = document.getElementById("zoom");
+document.addEventListener("click", e => { const f = e.target.closest(".f"); if (f){ z.querySelector("img").src = f.dataset.src; z.querySelector("span").textContent = f.dataset.t; z.style.display = "flex"; } else if (e.target.closest("#zoom")) z.style.display = "none"; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") z.style.display = "none"; });
+const tab = (id) => { document.getElementById("stage").classList.toggle("hidden", id!=="stage"); document.getElementById("smooth").classList.toggle("hidden", id!=="smooth");
+  document.getElementById("tabStage").classList.toggle("on", id==="stage"); document.getElementById("tabSmooth").classList.toggle("on", id==="smooth"); scrollTo(0,0); };
+document.getElementById("tabStage").onclick = () => tab("stage"); document.getElementById("tabSmooth").onclick = () => tab("smooth");
+document.getElementById("export").onclick = () => { const blob = new Blob([JSON.stringify({manifest: {stage_episodes: M.stage_episodes, smooth_episodes: M.smooth_episodes}, answers: A, exported: new Date().toISOString()}, null, 1)], {type: "application/json"});
+  const u = URL.createObjectURL(blob); const l = document.createElement("a"); l.href = u; l.download = "review_answers.json"; l.click(); URL.revokeObjectURL(u); };
+</script></body></html>

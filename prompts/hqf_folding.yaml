@@ -1,0 +1,32 @@
+# Stage + progress prompt for lerobot/high_quality_folding (sarm_pipeline/vlm_label.py). Versioned: the
+# sha256 of this file is written into every label file made with it.
+task: "A bimodal robot folds a T-shirt on a table, seen from a camera above the table."
+rule: >-
+  Each stage starts on the first frame where the previous stage's result is in place. Idle time and the
+  reach toward the next grasp belong to the next stage. If a step is redone, the redo belongs to the stage
+  being redone, and the next stage starts only after the redo is finished.
+stages:
+  - name: Do first fold with both arms
+    starts_when: the episode starts
+    result: the top edge of the shirt is folded down and lying flat
+  - name: Slide t-shirt closer
+    starts_when: the first fold is placed (fold line visible, flap lying down)
+    result: the shirt has been pulled up against the robot-side edge of the table
+  - name: Do second fold with both arms
+    starts_when: the slide is done (shirt up against the robot edge)
+    result: the bottom edge is folded up, forming a long strip
+  - name: Do third fold with one arm
+    starts_when: the long strip is formed
+    result: the strip is folded to about half its length
+  - name: Do final fold with one arm to make a nice square folded t-shirt
+    starts_when: the strip is halved
+    result: the shirt is a neat folded square
+# Per-frame multiple choice (vlm_label.py label-frames): states[j] = the first j stage results are achieved.
+question: "Look at the T-shirt on the table. Which description fits it best?"
+states:
+  - the shirt lies spread out on the table and nothing is folded yet (or the robot is just starting)
+  - the top edge of the shirt is folded down, but the shirt has not been pulled toward the robot yet
+  - one fold is done and the shirt has been pulled up against the robot-side edge of the table
+  - the shirt is folded into a long horizontal strip
+  - the strip is folded in half, but it is not yet a neat square
+  - the shirt is a neat folded square

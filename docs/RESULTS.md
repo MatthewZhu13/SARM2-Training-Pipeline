@@ -6,26 +6,35 @@ Three questions from the brief:
 - How does this compare with the `folding_sarm_reward` baseline?
 
 All numbers are on held-out episodes: the 45-episode test split in `splits/hqf_v1.json`, or the separation set
-below. Hand labels and how they were made: `docs/GOLD.md`.
+below. Claude labels and how they were made: `docs/GOLD.md`.
+
+> **Which model produced which number.** Two different models appear below:
+> - **SARM2** (stage estimator + reward model, opensarm's code): the online model the brief asks for. Its stage
+>   accuracy is **89%** here; all progress numbers, curves and AUROCs are SARM2 (or the baseline).
+> - **The whole-episode stage labeler** (`episode-stage`, a bidirectional GRU; runs `es_hand_*`): our offline helper,
+>   not part of SARM2. It reaches **91.4%** on stages and is used to label SARM2's training episodes. It predicts no
+>   progress.
+>
+> Labels: see the note at the top of `docs/GOLD.md`. "Claude labels" are VLM labels, not human ones.
 
 ## Models
 | Name | What |
 |---|---|
-| `sarm_hand` | SARM2 (stage estimator + MoE reward model) trained on hand-ensemble stage labels: `labels/pseudo_hand_ens.json`, i.e. the `es_hand_ens` labeler's output on all 406 train/val episodes, hand labels where they exist |
+| `sarm_hand` | SARM2 (stage estimator + MoE reward model) trained on Claude-label-ensemble stage labels: `labels/pseudo_hand_ens.json`, i.e. the `es_hand_ens` labeler's output on all 406 train/val episodes, Claude labels where they exist |
 | `hqf_pilot` | The same SARM2, trained on the dataset's own `dense_subtask` stage labels (mostly templates, 3–5 s early) |
 | `folding_sarm_reward` | The HF baseline: SARM1 (CLIP), single stage, top camera only; run with `scripts/baseline_sarm1.py` |
 
 ## 1. Label quality on the test split
-Stage accuracy is over all 45 test episodes: hand labels on 40, dataset labels on the 5 marked `unclear`. Progress
-rows use the 40 hand-labeled episodes only.
+Stage accuracy is over all 45 test episodes: Claude labels on 40, dataset labels on the 5 marked `unclear`. Progress
+rows use the 40 Claude-labeled episodes only.
 
 | | `sarm_hand` | `hqf_pilot` | `folding_sarm_reward` |
 |---|---|---|---|
 | Stage accuracy, per frame (SARM2's causal estimator, ordered decoding) | **89.0%** | 75.3% | (no stages) |
-| Progress MAE vs hand-label progress | **0.024** | 0.038 | 0.066 |
-| Progress Spearman vs hand-label progress | **0.995** | 0.982 | 0.969 |
+| Progress MAE vs Claude-label progress | **0.024** | 0.038 | 0.066 |
+| Progress Spearman vs Claude-label progress | **0.995** | 0.982 | 0.969 |
 
-- Hand-label progress is stage-aware: each stage gets its average share of the episode, and progress moves linearly through each stage.
+- Claude-label progress is stage-aware: each stage gets its average share of the episode, and progress moves linearly through each stage.
 - The baseline was trained on a linear-in-time target. Against plain time it scores MAE 0.079, so its error is not a matter of convention.
 - The offline whole-episode stage labeler (`episode-stage`, `es_hand_ens`) is still the more accurate stage source: 91.4% vs 89.0% for SARM2's 5-second causal window.
 
@@ -70,7 +79,7 @@ AUROC is the chance that a random accepted episode scores better than a random r
   - `final` (0.82) does not depend on the flicker.
 - The baseline's curves are smoother but look about the same for both groups.
 
-**Hand labels didn't change separation.** `sarm_hand` and `hqf_pilot` separate equally well. Better labels made stage and progress more accurate (section 1); telling good demos from bad comes from SARM2 having learned only from accepted demos.
+**Claude labels didn't change separation.** `sarm_hand` and `hqf_pilot` separate equally well. Better labels made stage and progress more accurate (section 1); telling good demos from bad comes from SARM2 having learned only from accepted demos.
 
 ## 3. What this means
 - For labeling the frames of good demos, use `sarm_hand`, or `es_hand_ens` for stages.
@@ -79,11 +88,11 @@ AUROC is the chance that a random accepted episode scores better than a random r
 
 ## Reproduce
 ```bash
-# hand-ensemble labels -> SARM2 retrain (GPU box, ~1 h)
+# Claude-label-ensemble labels -> SARM2 retrain (GPU box, ~1 h)
 python -m sarm_pipeline.pseudo --config configs/hqf_pilot.yaml --runs es_hand_s0 es_hand_s1 es_hand_s2
 for s in train-stage train-reward eval; do
   python -m sarm_pipeline $s --config configs/hqf_pilot.yaml \
-    --set run_name=sarm_hand labels.segments_override=labels/hand_ens_all.json
+    --set run_name=sarm_Claude labels.segments_override=labels/hand_ens_all.json
 done
 # accepted vs rejected + baseline (GPU box, ~1.5 h; needs ~/lr_venv, see scripts/baseline_sarm1.py)
 scripts/separation_all.sh sarm_hand hqf_pilot      # -> reports/separation/

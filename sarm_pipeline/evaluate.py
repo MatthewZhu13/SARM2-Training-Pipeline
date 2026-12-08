@@ -24,7 +24,7 @@ from . import sarm2
 from .decode import ordered_viterbi
 from .config import Config
 from .dataset import WindowDataset
-from .train import load_stage_model, run_dir, setup, to_device
+from .train import input_kwargs, load_stage_model, run_dir, setup, to_device
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -48,7 +48,7 @@ def load_models(cfg: Config, cache, device) -> dict:
     stage_alone = load_stage_model(cfg, cache, device).eval()
     ckpt = torch.load(run_dir(cfg) / "reward" / "best.pt", map_location=device)
     emb_dim = next(iter(cache.emb.values())).shape[1]
-    reward_model = sarm2.build_reward_model(cfg, emb_dim, cache.state.shape[1], len(cache.cameras)).to(device)
+    reward_model = sarm2.build_reward_model(cfg, emb_dim, sarm2.state_dim(cfg, cache), len(cache.cameras)).to(device)
     reward_model.load_state_dict(ckpt["models"]["reward"])
     stage_model = load_stage_model(cfg, cache, device)
     stage_model.load_state_dict(ckpt["models"]["stage"])
@@ -66,7 +66,7 @@ def frame_predictions(cfg: Config, cache, episodes: list[int], models: dict, dev
     for ep in episodes:
         start, length = cache.row_start[ep], cache.length[ep]
         anchors = np.arange(start, start + length, int(cfg.eval.stride))
-        ds = WindowDataset(cache, [ep], "reward", w.n_obs_steps, w.frame_gap, anchors=anchors)
+        ds = WindowDataset(cache, [ep], "reward", w.n_obs_steps, w.frame_gap, anchors=anchors, **input_kwargs(cfg))
         for cpu_batch in DataLoader(ds, batch_size=int(cfg.eval.batch_size)):
             batch = to_device(cpu_batch, device)
             out = sarm2.reward_forward(reward_model, stage_model, batch, stage_emb, task_emb, groups,

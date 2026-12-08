@@ -229,3 +229,10 @@ logs/
 labels/client_*
 splits/client_*
 reports/client/
+
+# Human review page (frames are regenerable; answers are exported as JSON)
+reports/review/frames/
+reports/compare/frames/
+reports/demo/
+data/hf_cache/
+reports/box_preview/

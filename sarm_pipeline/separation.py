@@ -217,11 +217,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
     cfg = load_config(args.config, args.set)
-    hq_cfg = load_config(cfg.separation.train_config, [f"run_name={args.run}"] if args.run else [])
-    if args.run:   # score with the run's own label settings
-        stats = json.loads((Path(hq_cfg.output_dir) / args.run / "label_stats.json").read_text())
-        if stats.get("segments_override"):
-            hq_cfg["labels"]["segments_override"] = stats["segments_override"]
+    hq_cfg = load_config(cfg.separation.train_config, [])
+    if args.run:   # score with the run's own saved settings (window, labels, ...)
+        hq_cfg = load_config(Path(hq_cfg.output_dir) / args.run / "config.json",
+                             [s for s in args.set if s.startswith("train.")])
     if args.step == "select":
         select(cfg, hq_cfg, args.n_rejected, args.seed)
     elif args.step == "embed":

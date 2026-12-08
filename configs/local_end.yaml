@@ -1,0 +1,17 @@
+# Local (Mac) run of the done-aware stage labeler: only the 80 episodes with Claude stage + task-done labels.
+# Same model and settings as the box run (scripts/label_end_runs.sh); the cache holds just these episodes.
+extends: hqf_pilot.yaml
+dataset:
+  episodes: [539,541,543,544,548,562,566,567,568,571,574,575,576,615,620,625,626,627,630,631,635,637,646,657,667,673,677,678,680,681,682,686,688,690,693,695,696,699,706,710,716,724,730,738,740,750,760,776,777,778,779,794,795,820,828,841,864,867,884,888,891,893,896,899,900,902,903,909,912,913,917,931,939,941,942,954,955,958,965,968]
+split:
+  file: splits/local_end.json
+  exclude_episodes_file: null
+cache_dir: cache/local_end
+encoder:
+  batch_size: 128
+  decode_workers: 4
+labels:
+  segments_override: labels/hand_train_end.json
+episode_stage:
+  only_override_episodes: true
+  epochs: 200

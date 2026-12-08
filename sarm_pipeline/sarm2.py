@@ -46,6 +46,23 @@ def stage_groups(cfg: Config) -> torch.Tensor:
     return torch.tensor(mapping)
 
 
+def state_dim(cfg: Config, cache) -> int:
+    """Robot state size, plus 1 when window.elapsed_time adds seconds-since-start as an input."""
+    return int(cache.state.shape[1]) + int(bool(cfg.window.get("elapsed_time", False)))
+
+
+def stage_ce(logits: torch.Tensor, batch: dict, weights: torch.Tensor | None) -> torch.Tensor:
+    """Stage cross-entropy on the (possibly softened) targets, optionally class-weighted by the hard label."""
+    target = batch.get("stage_soft")
+    if target is None:
+        return F.cross_entropy(logits, batch["stage"], weight=weights, reduction="mean")
+    per = -(target * F.log_softmax(logits, -1)).sum(-1)
+    if weights is not None:
+        w = weights[batch["stage"]]
+        return (per * w).sum() / w.sum()
+    return per.mean()
+
+
 def build_stage_model(cfg: Config, emb_dim: int, state_dim: int, n_cameras: int) -> torch.nn.Module:
     m = cfg.stage_model
     return ActionTransformer(d_model=m.d_model, vis_emb_dim=emb_dim, state_dim=state_dim, n_layers=m.n_layers,
@@ -66,10 +83,12 @@ def build_reward_model(cfg: Config, emb_dim: int, state_dim: int, n_cameras: int
                              lambda_importance=moe.lambda_importance)
 
 
-def stage_loss(model, batch: dict, groups: torch.Tensor, alpha_class_loss: float) -> tuple[torch.Tensor, dict]:
-    """act_pri_ws.py: cross-entropy on the stage + alpha_class_loss * cross-entropy on its group."""
+def stage_loss(model, batch: dict, groups: torch.Tensor, alpha_class_loss: float,
+               weights: torch.Tensor | None = None) -> tuple[torch.Tensor, dict]:
+    """act_pri_ws.py: cross-entropy on the stage + alpha_class_loss * cross-entropy on its group.
+    With soft targets (batch["stage_soft"]) and/or class weights, the stage term uses those."""
     logits, class_logits = model(batch["img"], batch["state"], batch["length"])
-    act_loss = F.cross_entropy(logits, batch["stage"], reduction="mean")
+    act_loss = stage_ce(logits, batch, weights)
     class_loss = F.cross_entropy(class_logits, groups[batch["stage"]], reduction="mean")
     loss = act_loss + alpha_class_loss * class_loss
     acc = (logits.argmax(-1) == batch["stage"]).float().mean()
@@ -109,7 +128,7 @@ def reward_forward(reward_model, stage_model, batch: dict, stage_emb: torch.Tens
 
 
 def reward_loss(out: dict, batch: dict, groups: torch.Tensor, alpha_auxiliary: float, finetune_stage: bool,
-                stage_loss_weight: float) -> tuple[torch.Tensor, dict]:
+                stage_loss_weight: float, weights: torch.Tensor | None = None) -> tuple[torch.Tensor, dict]:
     """sarm2_ws.py: MSE on steps-to-go (padding slots included, as in opensarm) + MoE auxiliary
     loss, plus the stage cross-entropy terms when the stage model is fine-tuned jointly."""
     trg = 1.0 - batch["progress"]                                   # steps_to_go; padding -> 1
@@ -117,7 +136,7 @@ def reward_loss(out: dict, batch: dict, groups: torch.Tensor, alpha_auxiliary: f
     loss = fit_loss + alpha_auxiliary * out["aux_loss"]
     logs = {"fit_loss": fit_loss.item(), "aux_loss": out["aux_loss"].item(), "gate_entropy": out["info"]["gate_entropy"]}
     if finetune_stage:
-        ce = F.cross_entropy(out["logits"], batch["stage"], reduction="mean")
+        ce = stage_ce(out["logits"], batch, weights)
         class_ce = F.cross_entropy(out["class_logits"], groups[batch["stage"]], reduction="mean")
         loss = loss + stage_loss_weight * (ce + class_ce)
         logs["stage_ce"] = ce.item()

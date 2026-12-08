@@ -22,6 +22,7 @@ split:
   seed: 42
   fractions: {train: 0.8, val: 0.1, test: 0.1}
   file: splits/hqf_v1.json
+  exclude_episodes_file: labels/smooth_hqf_v2.json   # drops episodes whose stage labels miss a stage (its `incomplete` list) from train/val/test
 
 stages:
   names:
@@ -55,6 +56,12 @@ window:
   frame_gap: 30                          # 1 s at 30 fps
   max_rewind_steps: 3
   rewind_prob: 0.8                       # per training sample, reward model only
+  stall_prob: 0.0                        # frozen-window augmentation, flat progress (dataset.py); try 0.15
+  splice_prob: 0.0                       # anchor swapped for a frame 5-30 s earlier, lower progress; try 0.15
+  augment_manifest: false                # true: fixed, seeded augmented training set (runs/<run>/reward/augment_manifest.*)
+  augment_seed: 42
+  augment_variants: 3                    # pre-drawn samples per training frame
+  elapsed_time: false                    # true: seconds since episode start as an extra input (stage + reward)
 
 stage_model:
   window: episode                        # episode | segment (opensarm trains on primitive clips = segment)
@@ -63,6 +70,8 @@ stage_model:
   n_heads: 8
   dropout: 0.1
   alpha_class_loss: 0.0
+  class_weight: none                     # sqrt_inv: weight stages by 1/sqrt(share of training frames)
+  soft_boundary_s: 0.0                   # >0: soften stage targets within this many seconds of a stage change
   optim: {lr: 2.5e-5, weight_decay: 0.01, betas: [0.9, 0.95], eps: 1.0e-8, warmup_steps: 1000}
   steps: 16000
   batch_size: 64
@@ -119,3 +128,6 @@ eval:
   batch_size: 256
   plot_episodes: 12
   decode: {switch_penalty: 5.0, skip_penalty: 5.0}   # ordered stage decoding, see decode.py
+
+smoothness:                              # sarm_pipeline/smoothness.py
+  gripper_dims: [7, 15]                  # right_gripper.pos, left_gripper.pos

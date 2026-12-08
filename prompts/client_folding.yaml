@@ -1,0 +1,27 @@
+# Stage + progress prompt for the client nurvai2 folding data (sarm_pipeline/vlm_label.py).
+task: "A robot arm folds a shirt on a table, seen from a camera at the far side of the table."
+rule: >-
+  Each stage starts on the first frame where the previous stage's result is in place. Idle time and the
+  reach toward the next grasp belong to the next stage. If a step is redone, the redo belongs to the stage
+  being redone. If the shirt is already lying flat when the episode starts, the first stage is skipped.
+stages:
+  - name: Spread the shirt flat
+    starts_when: the episode starts
+    result: the shirt lies flat and fully spread on the table
+  - name: Fold the sides into a long strip
+    starts_when: the shirt lies flat
+    result: all side folds are done and the shirt is a long strip
+  - name: Fold the strip into a bundle
+    starts_when: the long strip is formed
+    result: the shirt is a compact folded bundle
+  - name: Clear the folded shirt
+    starts_when: the bundle is complete
+    result: the folded shirt has been pushed aside or off the table
+# Per-frame multiple choice (vlm_label.py label-frames): states[j] = the first j stage results are achieved.
+question: "Look at the shirt and the table. Which description fits best?"
+states:
+  - the shirt is crumpled, not yet spread flat, or has not been placed on the table yet
+  - the shirt lies flat and fully spread on the table
+  - the shirt is folded into a long strip
+  - the shirt is folded into a compact bundle on the table
+  - the folded shirt has been pushed aside or off the table, leaving the table mostly empty

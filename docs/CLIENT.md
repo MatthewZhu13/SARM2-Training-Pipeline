@@ -1,7 +1,7 @@
 # Client data: stage and progress labels on the client t-shirt folding sets
 
 Client data stays on the GPU box (`~/data/cloth-folding`). Client-derived files are kept out of git
-(`.gitignore`): the hand labels, fold splits, and the report with per-episode plots and flags, all on the box.
+(`.gitignore`): the Claude labels, fold splits, and the report with per-episode plots and flags, all on the box.
 This page holds aggregate numbers only.
 
 ## What's there
@@ -15,6 +15,10 @@ Problems with the "Dataset" set:
 - **No usable view.** `cam_high` points at the robot base for the whole episode, and the wrist cameras show close-ups of a black shirt against a reflective backdrop. The fold state can't be read from any camera, so the episodes can't be stage-labeled. Its own `annotation` column says "no visible robot activity" for long stretches.
 - **Cut off at 160 s.** Episodes are mostly exactly 8000 frames (160 s), which looks like a recording time limit.
 
+> **Labels and models.** All client stage labels are Claude labels (Claude viewing 2-s contact sheets of the top
+> camera; no person checked them), so every accuracy below is agreement with Claude. "Stage labeler" is our offline
+> whole-episode GRU, not SARM2; SARM2's own numbers are listed separately.
+
 ## Stages (defined from the video)
 Rule as on `high_quality_folding`: stage *k* starts on the first frame where stage *k−1*'s result is in place.
 
@@ -26,7 +30,7 @@ Rule as on `high_quality_folding`: stage *k* starts on the first frame where sta
 | 4 Clear the folded shirt | the bundle is complete (pushed aside; table empty) |
 
 - Episodes 8 and 11–13 start with the shirt already flat, so they have no stage 1.
-- Hand labels cover all 19 episodes: top camera, one frame every 2 s, timestamps only, one labeler (`labels/client_hand.json` on the box).
+- Claude labels cover all 19 episodes: top camera, one frame every 2 s, timestamps only, one labeler (`labels/client_hand.json` on the box).
 - The black-shirt episodes (1, 11–13) are low contrast, and 3, 7 and 16 have long retries or tidying, so their boundaries are the least certain.
 
 ## How it was evaluated
@@ -36,7 +40,7 @@ Rule as on `high_quality_folding`: stage *k* starts on the first frame where sta
   - SARM2: stage estimator 8k steps, reward model 15k steps
 - `scripts/client_cv.sh` runs everything (~1 h on the box).
 
-## Results: held-out predictions vs hand labels (19 episodes)
+## Results: held-out predictions vs Claude labels (19 episodes)
 | | Frame accuracy | Excl. ±1 s of a boundary |
 |---|---|---|
 | Whole-episode stage labeler | **87.9%** | 88.9% |
@@ -57,7 +61,7 @@ The labels themselves are only accurate to 2 s.
 
 **Hardest episodes:** 15 (64%, a long sleeve-folding retry), 7 and 16 (long tidying after the strip), 14 and 5.
 
-**Progress** (SARM2 vs hand-label stage-aware progress):
+**Progress** (SARM2 vs Claude-label stage-aware progress):
 - MAE **0.085**; Spearman 0.885.
 - MAE 0.058 when given the true stage, so about a third of the error comes from stage mistakes.
 - The per-frame curve **flickers**, with brief jumps of ±0.3. It follows the right trend but is noisy, which is expected from ~15 training episodes. Compare `high_quality_folding`: MAE 0.024 from 406 training episodes.
@@ -68,7 +72,7 @@ There is no accept/reject list for the client data, so episodes are flagged for 
 
 - **idle:** the top camera barely changes for 15 s or more before the clear stage.
   - Measured as a 5-s rolling median of the 1-s embedding change, below 0.015, which is about the 20th percentile of all changes.
-  - The threshold was chosen on this same data, against the three stalls noted while hand-labeling.
+  - The threshold was chosen on this same data, against the three stalls noted while labeling.
 - **unfinished:** the predicted stages never reach "clear".
 
 | Episode | Flag | Note |
@@ -88,6 +92,6 @@ There is no accept/reject list for the client data, so episodes are flagged for 
 - **Accepted vs rejected:** no labels exist yet.
 
 ## Next steps that would help most
-1. More labeled client episodes. Stage accuracy went from 88% here (15 training episodes) to 91% on `high_quality_folding` with 31 hand-labeled ones. Progress needs more data still.
+1. More labeled client episodes. Stage accuracy went from 88% here (15 training episodes) to 91% on `high_quality_folding` with 31 Claude-labeled ones. Progress needs more data still.
 2. A few accept/reject decisions on client episodes, to set the flag thresholds and measure separation as on `high_quality_folding` (AUROC ≈ 0.9 there).
 3. Fix the "Dataset" camera setup (`cam_high` should see the table) before collecting more data with that rig.
