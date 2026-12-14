@@ -6,7 +6,7 @@ SARM2's model code comes from [`xdofai/opensarm`](https://github.com/xdofai/open
 
 ## Setup
 ```bash
-git clone --recurse-submodules git@github.com:MatthewZhu13/SARM-Data-Labeling.git
+git clone --recurse-submodules git@github.com:DeplaceAI/SARM-Data-Labeling.git
 cd SARM-Data-Labeling
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest -q tests
