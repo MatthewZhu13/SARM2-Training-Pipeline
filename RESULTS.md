@@ -23,7 +23,7 @@ We leave out frames within 1 s of each labeled change; a prediction half a secon
 | | Our SARM2 (`final_B_s42`) | HF baseline (`folding_sarm_reward`) |
 |---|---|---|
 | Stage accuracy, within ±1 s | **92.9%** | no stages |
-| Stage accuracy, every frame | **90.1%** | no stages |
+| Stage accuracy, every frame | **89.5%** | no stages |
 | Progress error (MAE) | **0.028** | 0.066 |
 | Progress order (Spearman) | **0.988** | 0.969 |
 | Median stage-change timing error | 0.5 s | |
