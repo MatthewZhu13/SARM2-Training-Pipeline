@@ -68,7 +68,7 @@ def load_cache(cache_dir: str | Path, cameras: list[str], stage_names: list[str]
     length = dict(zip(episodes, index["length"].astype(int)))
     row_start = dict(zip(episodes, index["row_start"].astype(int)))
     segments = {int(k): v for k, v in json.loads((cache_dir / "segments.json").read_text()).items()}
-    if segments_override:          # relabeled episodes (e.g. labels/hand_train.json) replace the dataset's
+    if segments_override:          # relabeled episodes (e.g. labels/hand_train_end.json) replace the dataset's
         segments.update({int(k): v for k, v in json.loads(Path(segments_override).read_text()).items()
                          if not k.startswith("_")})
     text = torch.load(cache_dir / "text.pt")

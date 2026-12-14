@@ -1,5 +1,5 @@
 {
- "_protocol": "Task done = first second where the shirt is a finished folded square and no more folding follows; pushing/moving the finished square and retracting count as done. Claude (VLM) read 1-fps top-camera contact sheets of each episode's final stretch. Same 80 episodes as labels/hand_train.json and labels/test_gold_v2.json.",
+ "_protocol": "Task done = first second where the shirt is a finished folded square and no more folding follows; pushing/moving the finished square and retracting count as done. Claude (VLM) read 1-fps top-camera contact sheets of each episode's final stretch. Same 80 episodes as labels/hand_train_end.json and labels/test_gold_v3.json.",
  "done_s": {
   "539": 51,
   "541": 67,

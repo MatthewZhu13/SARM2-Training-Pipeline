@@ -225,14 +225,10 @@ cache/
 runs/
 logs/
 
-# Client data and anything derived from it stays on the GPU box / out of git (docs/CLIENT.md)
+# Client data and anything derived from it stays on the GPU box, out of git
 labels/client_*
 splits/client_*
-reports/client/
 
-# Human review page (frames are regenerable; answers are exported as JSON)
-reports/review/frames/
-reports/compare/frames/
-reports/demo/
+# Generated outputs (regenerate on the box)
+reports/
 data/hf_cache/
-reports/box_preview/

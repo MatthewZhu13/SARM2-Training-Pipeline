@@ -6,8 +6,8 @@ episode's end state: the top-camera embedding (cached SigLIP vector, one per sec
 distance of the mean of the last 2 s, allowing short dips (a few seconds) for moving the folded shirt.
 It must fall inside the labeled last stage; otherwise the episode keeps its labels.
 
-    python -m sarm_pipeline.task_end --config configs/hqf_pilot.yaml --labels labels/hand_ens_all.json \
-        --out labels/hand_ens_all_end.json [--sheets reports/task_end --n-sheets 12]
+    python -m sarm_pipeline.task_end --config configs/hqf_pilot.yaml --labels <labels.json> \
+        --out <labels_end.json> [--sheets reports/task_end --n-sheets 12]
 
 Frames after the new end are outside every stage: the `dummy` class with progress 1.0 (labels.episode_labels).
 """

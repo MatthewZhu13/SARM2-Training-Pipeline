@@ -5,7 +5,7 @@ as one: each source gets an episode-index offset (source 0 keeps its indices, so
 Everything is resampled to one frame rate (`fps`, default 30) so that windows (`frame_gap`) mean the same
 time in every source: pipeline frame i of an episode is native frame round(i * native_fps / fps).
 
-    sources: [{root: data/client/fold_clothes, offset: 0}, {root: data/client/nurvai2, offset: 1000}]
+    sources: [{root: data/my_set_a, offset: 0}, {root: data/my_set_b, offset: 1000}]
 """
 from __future__ import annotations
 
@@ -86,4 +86,4 @@ class V21Dataset:
         return out
 
     def stage_segments(self, episode: int, stage_prefix: str) -> tuple[list[str], list[int], list[int]]:
-        return [], [], []                                        # client data: stages come from hand labels
+        return [], [], []                                        # no stage labels in the data: they come from a label file

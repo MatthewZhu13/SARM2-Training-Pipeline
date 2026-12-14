@@ -1,7 +1,7 @@
 """Reproducible VLM stage + progress labels (no human labeling).
 
 A pinned open-weights VLM (default Qwen/Qwen2.5-VL-7B-Instruct at a fixed revision) runs on the GPU box, so
-client frames never leave it. Everything that decides the output is fixed and recorded in the label file:
+frames never leave it. Everything that decides the output is fixed and recorded in the label file:
 model + revision, the prompt file (and its sha256), frame spacing, image size, greedy decoding.
 
 stages    The model sees the whole episode as timestamped top-camera frames ("t=12s" + image, every
@@ -17,7 +17,7 @@ progress  At keyframes (every `progress_step_s`) the model sees one frame and a 
     python -m sarm_pipeline.vlm_label label --config configs/hqf_pilot.yaml --prompt prompts/hqf_folding.yaml \
         --episodes test --out labels/vlm/hqf_test_qwen7b.json
     python -m sarm_pipeline.vlm_label compare --config configs/hqf_pilot.yaml \
-        --vlm labels/vlm/hqf_test_qwen7b.json --ref labels/hand_ens_all.json --out reports/vlm/hqf_test
+        --vlm labels/vlm/hqf_test_qwen7b.json --ref labels/hand_ens_all_end.json --out reports/vlm/hqf_test
 """
 from __future__ import annotations
 

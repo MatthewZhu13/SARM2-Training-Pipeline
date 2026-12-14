@@ -1,6 +1,6 @@
 """Render one labeled episode as an MP4: top camera + the model's stage and progress, with the label for comparison.
 
-    .venv/bin/python scripts/render_episode.py --run final_B_s42 --episode 541 --out reports/demo/ep541.mp4
+    .venv/bin/python scripts/render_episode.py --run final_s42 --episode 541 --out reports/demo/ep541.mp4
 
 Uses the run's per-frame test predictions (runs/<run>/eval_test/predictions.parquet): stage_decoded,
 progress_pred, stage_label, progress_label. Frames come from the dataset's top-camera video.

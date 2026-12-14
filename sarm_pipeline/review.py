@@ -2,7 +2,7 @@
 
     python -m sarm_pipeline.review --answers ~/Downloads/review_answers.json
 
-Stage part: the reviewer's stage start times (blind) vs Claude labels (labels/test_gold_v2.json), the helper
+Stage part: the reviewer's stage start times (blind) vs Claude labels (labels/test_gold_v3.json), the helper
 stage labeler (es_hand_ens) and SARM2 (sarm_hand eval), as boundary error in seconds per stage.
 Smooth part: the reviewer's smooth / not smooth vs the filter's status (reports/smoothness/hqf/smoothness.csv).
 """
@@ -77,7 +77,7 @@ def score(answers: dict, gold_path: str, labeler: str, sarm: str, smooth_csv: st
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--answers", required=True)
-    ap.add_argument("--gold", default="labels/test_gold_v2.json")
+    ap.add_argument("--gold", default="labels/test_gold_v3.json")
     ap.add_argument("--labeler", default="runs/es_hand_ens/episode_stage/predictions_test.parquet")
     ap.add_argument("--sarm", default="runs/sarm_hand/eval_test/predictions.parquet")
     ap.add_argument("--smooth-csv", default="reports/smoothness/hqf/smoothness.csv")

@@ -1,11 +1,11 @@
-"""Build stage-label override files from the hand-label ensemble (docs/GOLD.md).
+"""Build stage-label override files from the hand-label ensemble (GOLD.md).
 
-    python -m sarm_pipeline.pseudo --config configs/hqf_pilot.yaml --runs es_hand_s0 es_hand_s1 es_hand_s2
+    python -m sarm_pipeline.pseudo --config configs/hqf_pilot.yaml --runs es_end_s0 es_end_s1 es_end_s2
 
 Writes two files in the cache's segments.json format, for `--set labels.segments_override=<file>`:
-  labels/pseudo_hand_ens.json   train + val: the ensemble's decoded stages; hand-labeled episodes
-                                (labels/hand_train.json) keep their hand labels.
-  labels/hand_ens_all.json      the same plus the blind test labels (labels/test_gold_v2.json), so that
+  labels/pseudo_end.json        train + val: the ensemble's decoded stages; hand-labeled episodes
+                                (labels/hand_train_end.json) keep their hand labels.
+  labels/hand_ens_all_end.json  the same plus the blind test labels (labels/test_gold_v3.json), so that
                                 SARM2 evaluation scores progress and stage against the hand labels.
                                 Training only ever reads train episodes, so test labels never reach a model.
 Test episodes marked `unclear` keep the dataset's labels.
@@ -25,7 +25,7 @@ FPS = 30
 
 
 def gold_segments(gold: dict, lengths: dict[int, int], names: list[str]) -> dict:
-    """test_gold_v2 `stages_s` ([start, end) seconds; last end may be 9999) -> segments format in frames."""
+    """test_gold `stages_s` ([start, end) seconds; last end may be 9999) -> segments format in frames."""
     out = {}
     for key, c in gold.items():
         if key.startswith("_") or c.get("unclear") or "stages_s" not in c:
@@ -41,10 +41,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--runs", nargs="+", required=True, help="episode-stage runs to ensemble")
-    ap.add_argument("--hand", default="labels/hand_train.json")
-    ap.add_argument("--gold", default="labels/test_gold_v2.json")
-    ap.add_argument("--out", default="labels/pseudo_hand_ens.json")
-    ap.add_argument("--out-all", default="labels/hand_ens_all.json")
+    ap.add_argument("--hand", default="labels/hand_train_end.json")
+    ap.add_argument("--gold", default="labels/test_gold_v3.json")
+    ap.add_argument("--out", default="labels/pseudo_end.json")
+    ap.add_argument("--out-all", default="labels/hand_ens_all_end.json")
     args = ap.parse_args()
     cfg = load_config(args.config, [])
     names = list(cfg.stages.names)

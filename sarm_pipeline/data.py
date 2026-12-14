@@ -12,7 +12,7 @@ from .v3 import V3Dataset, parse_episode_spec
 
 
 def open_local(cfg: Config):
-    """Local v2.1 sources (client data: `dataset.format: v2.1`, `dataset.sources`); never downloaded."""
+    """Local v2.1 sources (`dataset.format: v2.1`, `dataset.sources`); never downloaded."""
     from .v21 import V21Dataset
     return V21Dataset(list(cfg.dataset.sources), int(cfg.dataset.get("fps", 30)))
 

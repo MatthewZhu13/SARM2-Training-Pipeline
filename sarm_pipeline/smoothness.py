@@ -17,7 +17,7 @@ Thresholds are percentiles of the set itself (default: flag above the 90th), so 
 any dataset. smooth = no flags, borderline = 1 flag, rough = 2+.
 
     python -m sarm_pipeline.smoothness --config configs/hqf_pilot.yaml \
-        --stages labels/hand_ens_all.json [--compare <predictions.parquet or labels.json>] --out reports/smoothness/hqf
+        --stages labels/hand_ens_all_end.json [--compare <predictions.parquet or labels.json>] --out reports/smoothness/hqf
 
 Stage sources: a segments file (labels/*.json) or a predictions parquet with `stage_decoded`.
 """
@@ -223,8 +223,8 @@ def main() -> None:
     ap.add_argument("--compare", help="second stage source, for disagreement")
     ap.add_argument("--out", required=True)
     ap.add_argument("--pct", type=float, default=90.0)
-    ap.add_argument("--label-out", help="also write the smooth list with provenance, e.g. labels/smooth_hqf.json")
-    ap.add_argument("--progress-out", help="also write smooth + harmless-borderline list, e.g. labels/progress_train_hqf.json")
+    ap.add_argument("--label-out", help="also write the smooth list with provenance, e.g. labels/smooth_hqf_end.json")
+    ap.add_argument("--progress-out", help="also write smooth + harmless-borderline list, e.g. labels/progress_train_hqf_end.json")
     ap.add_argument("--allow-flags", nargs="*", default=["length_pct", "disagree_s", "grip_excess"])
     args = ap.parse_args()
     score(args.config, args.stages, args.compare, args.out, args.pct, set_overrides=args.set, label_out=args.label_out,

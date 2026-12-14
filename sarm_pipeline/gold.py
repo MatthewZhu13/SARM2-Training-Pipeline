@@ -1,8 +1,8 @@
-"""Score stage predictions against hand-labeled test labels (docs/GOLD.md).
+"""Score stage predictions against hand-labeled test labels (GOLD.md).
 
     python -m sarm_pipeline.gold runs/<run>/episode_stage/predictions_test.parquet [--col stage_decoded]
 
-Default labels: labels/test_gold_v2.json (every test episode labeled blind). Episodes with `stages_s`
+Default labels: labels/test_gold_v3.json (every test episode labeled blind). Episodes with `stages_s`
 get their labels rebuilt from it; `label_ok` and unlisted episodes keep the dataset labels;
 `unclear` episodes are left out (and counted).
 """
@@ -22,7 +22,7 @@ def corrected_labels(preds: pd.DataFrame, corrections: dict, n_stages: int = 5,
     """Returns preds with a `gold` column, without unclear episodes, and the list of dropped episodes.
 
     shift_s moves the start of stages 2..5 earlier by that many seconds. It was used with the v1 labels;
-    the calibration behind it turned out to measure template labels (docs/GOLD.md), so v2 uses no shift.
+    the calibration behind it turned out to measure template labels (GOLD.md), so v2 uses no shift.
     """
     preds = preds.copy()
     preds["gold"] = preds["stage_label"].to_numpy()
@@ -66,9 +66,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("predictions", nargs="+")
     ap.add_argument("--col", default="stage_decoded")
-    ap.add_argument("--corrections", default="labels/test_gold_v2.json")
+    ap.add_argument("--corrections", default="labels/test_gold_v3.json")
     ap.add_argument("--shift", default="0,0,0,0",
-                    help="seconds to move stage 2..5 starts earlier (v1 labels only; see docs/GOLD.md)")
+                    help="seconds to move stage 2..5 starts earlier (v1 labels only; see GOLD.md)")
     args = ap.parse_args()
     corrections = json.load(open(args.corrections))
     shift = tuple(float(x) for x in args.shift.split(","))

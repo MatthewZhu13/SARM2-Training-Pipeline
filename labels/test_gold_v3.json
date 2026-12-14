@@ -1,5 +1,5 @@
 {
- "_protocol": "docs/GOLD.md, v2: blind (timestamps only), 1 fps, stage k starts when stage k-1's result is in place",
+ "_protocol": "GOLD.md, v2: blind (timestamps only), 1 fps, stage k starts when stage k-1's result is in place",
  "539": {
   "stages_s": [
    [

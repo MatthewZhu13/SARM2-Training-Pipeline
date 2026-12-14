@@ -22,7 +22,7 @@ split:
   seed: 42
   fractions: {train: 0.8, val: 0.1, test: 0.1}
   file: splits/hqf_v1.json
-  exclude_episodes_file: labels/smooth_hqf_v2.json   # drops episodes whose stage labels miss a stage (its `incomplete` list) from train/val/test
+  exclude_episodes_file: null           # scripts/train_final.sh sets labels/smooth_hqf_end.json: drops episodes missing a stage
 
 stages:
   names:

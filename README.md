@@ -2,7 +2,7 @@
 
 A pipeline that takes a LeRobot v3.0 dataset, trains SARM2 (a stage estimator and a reward model) on it, and labels every frame (or selected frames) with a learned stage and a progress value.
 
-SARM2's model code comes from [`xdofai/opensarm`](https://github.com/xdofai/opensarm), pinned as a submodule. Data loading, labels, the training loop and evaluation are ours. [`docs/SNAGS.md`](docs/SNAGS.md) lists every difference from opensarm and the reasons for it.
+SARM2's model code comes from [`xdofai/opensarm`](https://github.com/xdofai/opensarm), pinned as a submodule. Data loading, labels, the training loop and evaluation are ours.
 
 ## Setup
 ```bash
@@ -12,6 +12,18 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest -q tests
 ```
 Use Python 3.10 or newer. On a machine that already has CUDA PyTorch, create the venv with `--system-site-packages`.
+
+## Final folding model (`lerobot/high_quality_folding`)
+Two scripts reproduce it on the GPU box:
+
+| Script | What it does | Time |
+|---|---|---|
+| `scripts/label_stages.sh` | Trains the whole-episode stage labeler (3 seeds) on 40 Claude-labeled seed episodes with a task-done point (`labels/hand_train_end.json`), and writes stage labels for every episode (`labels/hand_ens_all_end.json`) | ~15 min |
+| `scripts/train_final.sh [run] [baseline]` | Smoothness flags → SARM2 (stage estimator + reward model) → test evaluation, after-done check, probes, accepted vs rejected | ~1 h |
+
+Final settings: done-aware stage labels (after the fold is done: class `dummy`, progress 1.0), episodes missing a
+stage excluded, progress trained on smooth episodes plus mildly flagged ones, stall + splice augmentation from a
+seeded manifest, 1 MoE expert, seed 42. Results: [`RESULTS.md`](RESULTS.md).
 
 ## Run
 One command runs every step:
@@ -33,7 +45,7 @@ To change any setting without editing files, pass `--set key=value`, for example
 
 Configs:
 - `configs/hqf_pilot.yaml`: the full run on `lerobot/high_quality_folding` (451 stage-labeled episodes)
-- `configs/local_medium.yaml`: 120 episodes, sized for a laptop
+- `configs/sep_full_folding.yaml`: accepted vs rejected episodes from `lerobot/full_folding` (evaluation only)
 - `configs/smoke.yaml`: 6 episodes, about 60 steps per model, an end-to-end check that takes minutes
 
 ### On the GPU box
@@ -76,32 +88,47 @@ scripts/box.sh stop                              # the box costs money while on
 The dataset's `dense_subtask` stage labels are mostly templates (60 episodes share exactly the same
 boundaries) and sit a median 3–5 s early against the video. Models trained on them top out around
 75–81%. 40 Claude-labeled train/val episodes fix that (Claude = a VLM viewing frames; no human labels, see
-`docs/GOLD.md`): a whole-episode labeler (our offline helper, not SARM2) trained on them alone scores 91.4% on blind
-Claude labels of the test set, and SARM2 trained on its output scores 89%. See `docs/GOLD.md` and `docs/SNAGS.md`.
+`GOLD.md`): a whole-episode labeler (our offline helper, not SARM2) trained on them alone scores 94.7% on blind
+Claude labels of the test set, and SARM2 trained on its output 92.9% (frames within ±1 s of a stage boundary not
+counted; 91.4% and 89.5% counting every frame, see `RESULTS.md`). See `GOLD.md`.
 
-| Command | What it does | Output |
-|---|---|---|
-| `episode-stage --set labels.segments_override=labels/hand_train.json episode_stage.only_override_episodes=true episode_stage.epochs=200` | Train the whole-episode stage labeler (bidirectional GRU over cached embeddings + ordered decoding) on the Claude labels only | `runs/<run>/episode_stage/` |
-| `python -m sarm_pipeline.gold <predictions.parquet>` | Score against the blind Claude test labels (`labels/test_gold_v2.json`) | |
-| `episode-stage-oof` | 5-fold out-of-fold predictions on train+val (earlier approach: find and relabel bad episodes) | `runs/<run>/episode_stage_oof/agreement.csv` |
-| `--set labels.segments_override=<file>` | Use relabeled segments everywhere, including SARM2 training | |
-| `python -m sarm_pipeline.pseudo --config <cfg> --runs es_hand_s0 es_hand_s1 es_hand_s2` | Hand-ensemble stage labels for every train/val episode (+ blind test labels) as override files | `labels/pseudo_hand_ens.json`, `labels/hand_ens_all.json` |
+Label files (`labels/`):
 
-## Accepted vs rejected, and the baseline
-`scripts/separation_all.sh sarm_hand hqf_pilot` (on the box) compares accepted test episodes with episodes the HF team
-left out of `high_quality_folding` (found in `lerobot/full_folding`). It scores each SARM2 run and the
-`folding_sarm_reward` baseline (`scripts/baseline_sarm1.py`, own venv) on the same 135 episodes, and writes AUROCs,
-per-episode scores and curves to `reports/separation/`. Results: [`docs/RESULTS.md`](docs/RESULTS.md). SARM2's
-progress separates them at AUROC ≈ 0.91; the baseline reaches 0.66–0.70.
+| File | What it is |
+|---|---|
+| `hand_train_end.json` | 40 Claude-labeled train/val episodes (seed labels), with the task-done point |
+| `done_times.json` | Claude's task-done time for every test episode |
+| `test_gold_v3.json` | Blind Claude stage labels for all 45 test episodes, ending at the done time (evaluation only) |
+| `hand_ens_all_end.json` | Final labels: labeler ensemble on train/val, seed labels where they exist, test labels for evaluation |
 
-## Client data (local LeRobot v2.1)
-Set `dataset.format: v2.1` and list `dataset.sources` (see `configs/client_nurvai2.yaml`). `sarm_pipeline/v21.py`
-reads per-episode parquet/mp4 datasets in place and resamples them to 30 fps. Client data and the labels derived
-from it stay on the box: they are excluded from git and from `box.sh sync`.
-`scripts/client_cv.sh` embeds the episodes, then runs 5-fold cross-validation of the stage labeler and SARM2 on the
-Claude labels, and writes held-out comparisons, plots and review flags to `reports/client/` on the box.
-Results and data problems: [`docs/CLIENT.md`](docs/CLIENT.md).
+| Command | What it does |
+|---|---|
+| `episode-stage --set labels.segments_override=labels/hand_train_end.json episode_stage.only_override_episodes=true` | Train the whole-episode stage labeler (bidirectional GRU over cached embeddings + ordered decoding) on the seed labels |
+| `python -m sarm_pipeline.pseudo --config <cfg> --runs <labeler runs>` | Ensemble labeler runs into an override label file |
+| `python -m sarm_pipeline.gold <predictions.parquet>` | Score predictions against the blind test labels |
+| `python -m sarm_pipeline.task_end` | Find the task-done point from the top-camera embeddings |
+| `python -m sarm_pipeline.smoothness` | Flag rough episodes (pauses, idle, re-grasps, odd stage lengths, labeler disagreement) |
+| `python -m sarm_pipeline.vlm_label` | Stage labels from a local VLM (Qwen2.5-VL-7B; did not work well enough: boundary times came out evenly spaced) |
+| `python -m sarm_pipeline.review` | Build a page for a person to check the labels |
+| `--set labels.segments_override=<file>` | Use a label file everywhere, including SARM2 training |
 
-## Keep in mind
+## Demos
+Videos of the model on held-out episodes are in [`demos/`](demos/).
+
+## Previewing a dataset
+`scripts/cut_hf_episodes.py <repo> --n 8 --extra left_wrist right_wrist --out <dir>` cuts episodes of a public
+LeRobot v3 dataset into MP4s (main camera plus small extra views). `scripts/render_episode.py --run <run> --episode <ep>
+--out <mp4>` renders an episode with the model's stage and progress.
+
+## Painpoints
 - The progress score is a learned estimate, not ground truth. Training labels rise steadily within each stage, so the model only learns stall and regression behavior from rewind augmentation and from reading the scene. That has to be checked on real failure episodes.
 - Settings are capped for a 40GB GPU (`train.gpu_mem_fraction`). The SigLIP pass runs only once, in `embed`.
+
+## Areas for improvement
+- **When stages start.** Most stage errors sit at the change from one stage to the next, especially into "slide"
+  (72% right) and "third fold" (82%). The model only sees the past, so it switches about 0.5 s after the labels do,
+  and the labels themselves are only accurate to about 1 s (one Claude labeler, one frame per second, no person
+  checked). A human-checked set of boundaries would show how much of the remaining error is real.
+- **When the last stage ends.** The training labels ran the final fold to the end of the video, so progress kept
+  rising while the arms retracted. The done-aware version adds a "done" stage (detected within 0.6 s), but costs about
+  2 points of stage accuracy and hasn't been scored on good vs bad demos yet.
