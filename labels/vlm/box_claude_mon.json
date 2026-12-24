@@ -1,0 +1,368 @@
+{
+ "_meta": {
+  "method": "Claude API: one request per episode, one stage name per frame, ordered decoding",
+  "stages": [
+   "Not started",
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid",
+   "Done"
+  ],
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "sdk": "anthropic 2.24.0",
+  "prompt_file": "prompts/box_claude.yaml",
+  "prompt_sha256": "25b1e773eb6ee31321546bf67b02eb51015469097b8a78e229e921fd1408b073",
+  "step_s": 1.0,
+  "size": 640,
+  "camera": "observation.images.topdown + observation.images.left_wrist + observation.images.right_wrist",
+  "camera_layout": "observation.images.topdown on top, observation.images.left_wrist, observation.images.right_wrist side by side underneath",
+  "jpeg_quality": 85,
+  "max_tokens": 10000,
+  "fallbacks": "default",
+  "max_images_per_request": 600,
+  "chunk_frames": 250,
+  "chunking": "interleaved (chunk j = frames j, j+k, ...)",
+  "decode": {
+   "chosen_prob": 0.9,
+   "switch_penalty": 1.0,
+   "skip_penalty": 1.0
+  },
+  "max_usd": 2.0,
+  "created": "2026-12-24 13:14",
+  "spent_usd": 1.1021,
+  "runs": [
+   {
+    "started": "2026-12-24 13:14",
+    "spent_usd": 1.1021
+   }
+  ]
+ },
+ "_status": {
+  "2006": "ok",
+  "2008": "ok",
+  "2019": "ok",
+  "2022": "ok",
+  "2026": "ok",
+  "2030": "ok",
+  "2040": "ok",
+  "2041": "ok"
+ },
+ "_times": {
+  "2006": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    14.0,
+    17.0
+   ],
+   "done_s": 25.0,
+   "length": 839
+  },
+  "2008": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    20.0,
+    27.0
+   ],
+   "done_s": 29.0,
+   "length": 1017
+  },
+  "2019": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    19.0,
+    23.0
+   ],
+   "done_s": 27.0,
+   "length": 949
+  },
+  "2022": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    21.0
+   ],
+   "done_s": 28.0,
+   "length": 993
+  },
+  "2026": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    25.0
+   ],
+   "done_s": 28.0,
+   "length": 978
+  },
+  "2030": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    12.0,
+    23.0
+   ],
+   "done_s": 25.0,
+   "length": 952
+  },
+  "2040": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    19.0,
+    30.0
+   ],
+   "done_s": 32.0,
+   "length": 1098
+  },
+  "2041": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    14.0,
+    23.0
+   ],
+   "done_s": 25.0,
+   "length": 929
+  }
+ },
+ "_usage": {
+  "2006": {
+   "input_tokens": 17087,
+   "output_tokens": 2321,
+   "cache_creation_input_tokens": 2136,
+   "cache_read_input_tokens": 0,
+   "cost_usd": 0.12545,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "2008": {
+   "input_tokens": 20723,
+   "output_tokens": 2294,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.1292,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "2019": {
+   "input_tokens": 19511,
+   "output_tokens": 2381,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12609,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "2022": {
+   "input_tokens": 42476,
+   "output_tokens": 2668,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.22412,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "2026": {
+   "input_tokens": 20117,
+   "output_tokens": 2238,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12566,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "2030": {
+   "input_tokens": 19511,
+   "output_tokens": 1980,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11807,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "2040": {
+   "input_tokens": 22541,
+   "output_tokens": 2429,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13917,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "2041": {
+   "input_tokens": 18905,
+   "output_tokens": 1917,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11439,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  }
+ },
+ "_errors": {},
+ "2006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   420,
+   510
+  ],
+  [
+   420,
+   510,
+   750
+  ]
+ ],
+ "2008": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   600,
+   810
+  ],
+  [
+   600,
+   810,
+   870
+  ]
+ ],
+ "2019": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   570,
+   690
+  ],
+  [
+   570,
+   690,
+   810
+  ]
+ ],
+ "2022": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   630
+  ],
+  [
+   510,
+   630,
+   840
+  ]
+ ],
+ "2026": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   840
+  ]
+ ],
+ "2030": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   690
+  ],
+  [
+   360,
+   690,
+   750
+  ]
+ ],
+ "2040": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   570,
+   900
+  ],
+  [
+   570,
+   900,
+   960
+  ]
+ ],
+ "2041": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   420,
+   690
+  ],
+  [
+   420,
+   690,
+   750
+  ]
+ ]
+}

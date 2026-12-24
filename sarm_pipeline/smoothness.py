@@ -5,13 +5,16 @@ retries or re-grasps. This scores every episode on independent signals and marks
 passes all of them:
 
   stage_ratio      longest stage / that stage's median duration          (a stage that dragged on)
-  idle_s           longest stretch with an almost unchanged top camera, before the last stage
-  pause_s          longest stretch with almost no joint motion, before the last stage
+  idle_s           longest stretch with an almost unchanged top camera, from the first stage's start (not the
+                   Not-started frames before it, if the labels have them) to the last stage
+  pause_s          longest stretch with almost no joint motion, same window
   grip_excess      gripper close events beyond the median for each stage, summed (re-grasps)
   disagree_s       largest boundary difference between two stage sources, if a second one is given
   length_pct       episode length percentile within the set
   missing_stages   the stage labels do not contain every stage (failed demo, or a view where the labeler could
                    not see a stage). Always excluded: status "incomplete", regardless of the other checks.
+                   The finishing stage (config stages.finishing, configs/hqf_v6.yaml) is optional: an episode
+                   without one is not incomplete.
 
 Thresholds are percentiles of the set itself (default: flag above the 90th), so the same code works on
 any dataset. smooth = no flags, borderline = 1 flag, rough = 2+.
@@ -89,21 +92,31 @@ def gripper_closes(g: np.ndarray, fps: int = FPS) -> np.ndarray:
 
 
 def episode_signals(ep: int, length: int, starts: dict[int, float], top: np.ndarray, state: np.ndarray,
-                    n_stages: int, joint_dims: list[int], gripper_dims: list[int], fps: int = FPS) -> dict:
+                    n_stages: int, joint_dims: list[int], gripper_dims: list[int], fps: int = FPS,
+                    last_stage: int | None = None) -> dict:
+    """last_stage: the stage whose start ends the idle / pause window (default the last stage, n_stages - 1; with a
+    finishing stage the final fold)."""
     s = {k: v for k, v in starts.items() if k < n_stages}
     order = sorted(s)
     bounds = [s[k] for k in order] + [length]
     durations = {k: (bounds[i + 1] - bounds[i]) / fps for i, k in enumerate(order)}
-    last_start = s.get(n_stages - 1, length)
+    last_start = s.get(n_stages - 1 if last_stage is None else last_stage, length)
     sec_before_last = int(last_start // fps)
+    # idle / pause count from the first stage's start: frames before it are Not started (progress held at 0, see
+    # labels.py), so waiting there is no stall. Labels that start at frame 0 (every file before --not-started) give
+    # first_sec 0, i.e. the original windows.
+    first_sec = int(min(s.values()) // fps) if s else 0
+    stop = max(sec_before_last - 1, 0)
 
-    change = top_change(top, fps)[:max(sec_before_last - 1, 0)]
+    change = top_change(top, fps)[first_sec:stop]
     idle, idle_at = longest_run(change < 0.015)
+    idle_at = None if idle_at is None else idle_at + first_sec
 
     joints = state[::fps][:, joint_dims]
     speed = np.abs(np.diff(joints, axis=0)).max(1)               # largest joint change per second
     still_thr = np.percentile(speed, 10) * 1.5 if len(speed) else 0.0   # "barely moving", relative to this episode
-    pause, pause_at = longest_run(speed[:max(sec_before_last - 1, 0)] < still_thr)
+    pause, pause_at = longest_run(speed[first_sec:stop] < still_thr)
+    pause_at = None if pause_at is None else pause_at + first_sec
 
     closes_per_stage = {k: 0 for k in order}
     for d in gripper_dims:
@@ -124,6 +137,10 @@ def score(cfg_path: str, stages: str, compare: str | None, out: str, pct: float 
     cfg = load_config(cfg_path, set_overrides or [])
     names = list(cfg.stages.names)
     n = len(names)
+    finishing = cfg.stages.get("finishing")
+    optional = {names.index(finishing)} if finishing else set()      # may be absent without making an episode incomplete
+    required = [k for k in range(n) if k not in optional]
+    last_stage = None if not optional else max(required)
     sm = cfg.get("smoothness", {}) or {}
     joint_dims = joint_dims or list(sm.get("joint_dims", []))
     gripper_dims = gripper_dims or list(sm.get("gripper_dims", []))
@@ -141,7 +158,7 @@ def score(cfg_path: str, stages: str, compare: str | None, out: str, pct: float 
     for ep in eps:
         r0, ln = int(index.loc[ep, "row_start"]), int(index.loc[ep, "length"])
         rows.append(episode_signals(ep, ln, starts[ep], top[r0:r0 + ln], np.asarray(state[r0:r0 + ln]),
-                                    n, joint_dims, gripper_dims))
+                                    n, joint_dims, gripper_dims, last_stage=last_stage))
     # per-stage medians across the set -> ratios / excess
     med_dur = {k: np.median([r["durations"][k] for r in rows if k in r["durations"]]) for k in range(n)}
     med_cl = {k: np.median([r["closes"][k] for r in rows if k in r["closes"]]) for k in range(n)}
@@ -167,7 +184,11 @@ def score(cfg_path: str, stages: str, compare: str | None, out: str, pct: float 
         floor = {"idle_s": 5, "pause_s": 5, "grip_excess": 1, "stage_ratio": 1.5, "disagree_s": 3}.get(c, -np.inf)
         t[f"flag_{c}"] = (t[c] > thr[c]) & (t[c] >= floor)
     t["n_flags"] = t[[f"flag_{c}" for c in checks]].sum(1)
-    t["missing_stages"] = t["stages_present"] < n
+    t["missing_stages"] = [any(k not in starts[e] for k in required) for e in t.index]
+    # episodes the label file itself marks unusable (`_exclude_episodes`, e.g. test episodes Claude could not label;
+    # sarm_pipeline/pseudo.py copies it from the test file): always in the incomplete lists below
+    listed = [] if stages.endswith(".parquet") else json.loads(Path(stages).read_text()).get("_exclude_episodes", [])
+    incomplete = sorted({int(e) for e in t.index[t["missing_stages"]]} | {int(e) for e in listed})
     t["status"] = np.select([t["missing_stages"], t["n_flags"] == 0, t["n_flags"] == 1],
                             ["incomplete", "smooth", "borderline"], "rough")
     t["flags"] = t.apply(lambda r: " ".join(c for c in checks if r[f"flag_{c}"]), axis=1)
@@ -181,7 +202,7 @@ def score(cfg_path: str, stages: str, compare: str | None, out: str, pct: float 
                "flag_counts": {c: int(t[f"flag_{c}"].sum()) for c in checks}}
     (o / "summary.json").write_text(json.dumps(summary, indent=1))
     (o / "smooth_episodes.json").write_text(json.dumps(sorted(int(e) for e in t.index[t["status"] == "smooth"])))
-    (o / "incomplete_episodes.json").write_text(json.dumps(sorted(int(e) for e in t.index[t["missing_stages"]])))
+    (o / "incomplete_episodes.json").write_text(json.dumps(incomplete))
     (o / "not_smooth_episodes.json").write_text(json.dumps(sorted(int(e) for e in t.index[t["status"] != "smooth"])))
     if label_out:                                   # versioned list for training (reward_model.train_episodes_file)
         import hashlib
@@ -198,7 +219,7 @@ def score(cfg_path: str, stages: str, compare: str | None, out: str, pct: float 
                       "compare_sha256": sha(compare), "percentile": pct, "thresholds": summary["thresholds"],
                       "counts": summary["counts"], "git_commit": commit},
             "episodes": sorted(int(e) for e in t.index[t["status"] == "smooth"]),
-            "incomplete": sorted(int(e) for e in t.index[t["missing_stages"]])}, indent=1))
+            "incomplete": incomplete}, indent=1))
         print(f"[smoothness] smooth list -> {label_out}")
     if progress_out:                                # progress-training list: smooth + borderline with a harmless flag
         ok = (t["status"] == "smooth") | ((t["status"] == "borderline") & t["flags"].isin(list(allow_flags)))
@@ -209,7 +230,7 @@ def score(cfg_path: str, stages: str, compare: str | None, out: str, pct: float 
                       + ", ".join(allow_flags), "stages_source": stages, "percentile": pct,
                       "thresholds": summary["thresholds"], "counts": {"smooth": int((t["status"] == "smooth").sum()),
                       "borderline_added": int(ok.sum() - (t["status"] == "smooth").sum())}},
-            "episodes": eps, "incomplete": sorted(int(e) for e in t.index[t["missing_stages"]])}, indent=1))
+            "episodes": eps, "incomplete": incomplete}, indent=1))
         print(f"[smoothness] progress list ({len(eps)} episodes) -> {progress_out}")
     print(json.dumps(summary, indent=1))
     return t

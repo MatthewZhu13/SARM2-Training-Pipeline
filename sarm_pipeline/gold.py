@@ -21,7 +21,7 @@ def corrected_labels(preds: pd.DataFrame, corrections: dict, n_stages: int = 5,
                      shift_s: tuple[float, ...] = (0, 0, 0, 0)) -> tuple[pd.DataFrame, list[int]]:
     """Returns preds with a `gold` column, without unclear episodes, and the list of dropped episodes.
 
-    shift_s moves the start of stages 2..5 earlier by that many seconds. It was used with the v1 labels;
+    shift_s moves the start of stages 2..5 earlier by that many seconds (later stages, e.g. v6 finishing: none). It was used with the v1 labels;
     the calibration behind it turned out to measure template labels (GOLD.md), so v2 uses no shift.
     """
     preds = preds.copy()
@@ -41,7 +41,8 @@ def corrected_labels(preds: pd.DataFrame, corrections: dict, n_stages: int = 5,
         last = frames.max()
         gold = np.full(len(frames), n_stages)                       # dummy
         starts = [s for s, _ in c["stages_s"]]
-        starts = [starts[0]] + [max(st - sh, starts[0]) for st, sh in zip(starts[1:], shift_s)]
+        shifts = list(shift_s) + [0] * max(len(starts) - 1 - len(shift_s), 0)   # stages past the 5th: no shift
+        starts = [starts[0]] + [max(st - sh, starts[0]) for st, sh in zip(starts[1:], shifts)]
         ends = starts[1:] + [c["stages_s"][-1][1]]
         for k, (s, e) in enumerate(zip(starts, ends)):
             gold[(frames >= s * FPS) & (frames < min(e * FPS, last))] = k

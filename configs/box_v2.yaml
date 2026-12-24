@@ -1,0 +1,21 @@
+# Box packing v2 = box_v1 + the mon-tom-mat session (52 episodes), read from ETHRC/yams-carton-box-closing-combined
+# (Apache-2.0; its episodes 0-51 are mon-tom-mat and 52-71 are tue-tom-mat-2, matched one to one on length + state
+# mean, LOG 2026-12-24). The mon-tom-mat repo itself lists no license, so it is not used. Same test split as v1 (the
+# 40 Claude test episodes; mon-tom-mat goes to train/val only), so v1 and v2 compare on the same episodes.
+extends: box_v1.yaml
+
+run_name: box_v2
+
+dataset:
+  sessions:
+    - {name: 19-04-2026, repo_id: ETHRC/yams-carton-box-closing-19-04-2026, root: data/ethrc_box/19-04-2026, id_offset: 0}
+    - {name: fri-tom-mat, repo_id: ETHRC/yams-carton-box-closing-fri-tom-mat-varing-fan-position, root: data/ethrc_box/fri-tom-mat, id_offset: 1000}
+    - {name: mon-tom-mat, repo_id: ETHRC/yams-carton-box-closing-combined, root: data/ethrc_box/combined, id_offset: 2000, episodes: "0-51"}
+    - {name: sat-michael-mat, repo_id: ETHRC/yams-carton-box-closing-sat-michael-mat-varing-fan-position-25-04-2025, root: data/ethrc_box/sat-michael-mat, id_offset: 4000}
+    - {name: tue-tom-mat-2, repo_id: ETHRC/yams-carton-box-closing-tue-tom-mat-2, root: data/ethrc_box/tue-tom-mat-2, id_offset: 5000}
+    - {name: wed-tom-elias, repo_id: ETHRC/yams-carton-box-closing-wed-tom-elias, root: data/ethrc_box/wed-tom-elias, id_offset: 6000}
+
+split:
+  file: splits/box_v2.json               # box_v1.json + mon-tom-mat in train/val (scratch script, LOG 2026-12-24)
+
+cache_dir: cache/box_v2

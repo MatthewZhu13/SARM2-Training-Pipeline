@@ -1,0 +1,3621 @@
+{
+ "_meta": {
+  "method": "Claude API: one request per episode, one stage name per frame, ordered decoding",
+  "stages": [
+   "Not started",
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid",
+   "Done"
+  ],
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "sdk": "anthropic 2.24.0",
+  "prompt_file": "prompts/box_claude.yaml",
+  "prompt_sha256": "25b1e773eb6ee31321546bf67b02eb51015469097b8a78e229e921fd1408b073",
+  "step_s": 1.0,
+  "size": 640,
+  "camera": "observation.images.topdown + observation.images.left_wrist + observation.images.right_wrist",
+  "camera_layout": "observation.images.topdown on top, observation.images.left_wrist, observation.images.right_wrist side by side underneath",
+  "jpeg_quality": 85,
+  "max_tokens": 10000,
+  "fallbacks": "default",
+  "max_images_per_request": 600,
+  "chunk_frames": 250,
+  "chunking": "interleaved (chunk j = frames j, j+k, ...)",
+  "decode": {
+   "chosen_prob": 0.9,
+   "switch_penalty": 1.0,
+   "skip_penalty": 1.0
+  },
+  "max_usd": 20.0,
+  "created": "2026-12-24 10:18",
+  "spent_usd": 11.8525,
+  "runs": [
+   {
+    "started": "2026-12-24 10:18",
+    "spent_usd": 1.228
+   },
+   {
+    "started": "2026-12-24 12:31",
+    "spent_usd": 10.6245
+   }
+  ]
+ },
+ "_status": {
+  "0": "ok",
+  "6": "ok",
+  "1000": "ok",
+  "1002": "ok",
+  "4039": "ok",
+  "4120": "ok",
+  "5011": "ok",
+  "5016": "ok",
+  "6035": "ok",
+  "6039": "ok",
+  "3": "ok",
+  "7": "ok",
+  "9": "ok",
+  "10": "ok",
+  "11": "ok",
+  "13": "ok",
+  "1003": "ok",
+  "1004": "ok",
+  "1005": "ok",
+  "1006": "ok",
+  "4000": "ok",
+  "4002": "ok",
+  "4003": "ok",
+  "4004": "ok",
+  "4005": "ok",
+  "4006": "ok",
+  "4007": "ok",
+  "4008": "ok",
+  "4014": "ok",
+  "4021": "ok",
+  "4025": "ok",
+  "4026": "ok",
+  "4028": "ok",
+  "4029": "ok",
+  "4034": "ok",
+  "4036": "ok",
+  "4038": "ok",
+  "4048": "ok",
+  "4052": "failed_no_stages",
+  "4053": "ok",
+  "4055": "ok",
+  "4065": "ok",
+  "4067": "ok",
+  "4069": "ok",
+  "4073": "ok",
+  "4078": "ok",
+  "4083": "ok",
+  "4090": "ok",
+  "4092": "ok",
+  "4095": "ok",
+  "4096": "ok",
+  "4099": "ok",
+  "4101": "ok",
+  "4104": "ok",
+  "4107": "ok",
+  "4108": "ok",
+  "4115": "ok",
+  "4116": "ok",
+  "4117": "ok",
+  "4119": "ok",
+  "4122": "ok",
+  "4125": "ok",
+  "4129": "ok",
+  "4131": "ok",
+  "4132": "ok",
+  "5002": "ok",
+  "5004": "ok",
+  "5006": "ok",
+  "5007": "ok",
+  "5009": "ok",
+  "5010": "ok",
+  "5017": "ok",
+  "6000": "ok",
+  "6001": "ok",
+  "6003": "ok",
+  "6004": "ok",
+  "6006": "ok",
+  "6007": "ok",
+  "6016": "ok",
+  "6019": "ok",
+  "6021": "ok",
+  "6027": "ok",
+  "6028": "ok",
+  "6034": "ok",
+  "6036": "ok",
+  "6037": "ok",
+  "6038": "ok",
+  "6044": "ok",
+  "6045": "ok",
+  "6049": "ok"
+ },
+ "_times": {
+  "0": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    12.0,
+    22.0
+   ],
+   "done_s": 26.0,
+   "length": 851
+  },
+  "6": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    13.0,
+    21.0
+   ],
+   "done_s": 24.0,
+   "length": 850
+  },
+  "1000": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    21.0,
+    26.0
+   ],
+   "done_s": 29.0,
+   "length": 1036
+  },
+  "1002": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    18.0,
+    21.0
+   ],
+   "done_s": 31.0,
+   "length": 1069
+  },
+  "4039": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    13.0,
+    21.0
+   ],
+   "done_s": 22.0,
+   "length": 752
+  },
+  "4120": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    13.0,
+    17.0
+   ],
+   "done_s": 19.0,
+   "length": 685
+  },
+  "5011": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    18.0,
+    30.0
+   ],
+   "done_s": 33.0,
+   "length": 1120
+  },
+  "5016": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    16.0,
+    24.0
+   ],
+   "done_s": 26.0,
+   "length": 961
+  },
+  "6035": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    17.0,
+    23.0
+   ],
+   "done_s": 27.0,
+   "length": 927
+  },
+  "6039": {
+   "start_s": 12.0,
+   "stage_starts_s": [
+    12.0,
+    22.0,
+    34.0
+   ],
+   "done_s": 36.0,
+   "length": 1196
+  },
+  "3": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    10.0,
+    19.0
+   ],
+   "done_s": 24.0,
+   "length": 828
+  },
+  "7": {
+   "start_s": 3.0,
+   "stage_starts_s": [
+    3.0,
+    10.0,
+    22.0
+   ],
+   "done_s": 25.0,
+   "length": 864
+  },
+  "9": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    11.0,
+    21.0
+   ],
+   "done_s": 23.0,
+   "length": 786
+  },
+  "10": {
+   "start_s": 3.0,
+   "stage_starts_s": [
+    3.0,
+    10.0,
+    20.0
+   ],
+   "done_s": 22.0,
+   "length": 775
+  },
+  "11": {
+   "start_s": 3.0,
+   "stage_starts_s": [
+    3.0,
+    11.0,
+    19.0
+   ],
+   "done_s": 21.0,
+   "length": 714
+  },
+  "13": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    11.0,
+    25.0
+   ],
+   "done_s": 27.0,
+   "length": 871
+  },
+  "1003": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    25.0
+   ],
+   "done_s": 26.0,
+   "length": 908
+  },
+  "1004": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    20.0
+   ],
+   "done_s": 26.0,
+   "length": 905
+  },
+  "1005": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    17.0,
+    24.0
+   ],
+   "done_s": 25.0,
+   "length": 923
+  },
+  "1006": {
+   "start_s": 16.0,
+   "stage_starts_s": [
+    16.0,
+    25.0,
+    30.0
+   ],
+   "done_s": 35.0,
+   "length": 1152
+  },
+  "4000": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    13.0,
+    16.0
+   ],
+   "done_s": 23.0,
+   "length": 781
+  },
+  "4002": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    17.0,
+    25.0
+   ],
+   "done_s": 27.0,
+   "length": 899
+  },
+  "4003": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    15.0,
+    22.0
+   ],
+   "done_s": 23.0,
+   "length": 806
+  },
+  "4004": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    12.0,
+    18.0
+   ],
+   "done_s": 19.0,
+   "length": 690
+  },
+  "4005": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    12.0,
+    20.0
+   ],
+   "done_s": 22.0,
+   "length": 781
+  },
+  "4006": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    13.0,
+    19.0
+   ],
+   "done_s": 21.0,
+   "length": 728
+  },
+  "4007": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    13.0,
+    20.0
+   ],
+   "done_s": 21.0,
+   "length": 715
+  },
+  "4008": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    12.0,
+    19.0
+   ],
+   "done_s": 20.0,
+   "length": 704
+  },
+  "4014": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    14.0,
+    23.0
+   ],
+   "done_s": 24.0,
+   "length": 867
+  },
+  "4021": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    19.0,
+    27.0
+   ],
+   "done_s": 29.0,
+   "length": 975
+  },
+  "4025": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    13.0,
+    22.0
+   ],
+   "done_s": 24.0,
+   "length": 824
+  },
+  "4026": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    17.0,
+    18.0
+   ],
+   "done_s": 28.0,
+   "length": 973
+  },
+  "4028": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    15.0,
+    24.0
+   ],
+   "done_s": 26.0,
+   "length": 885
+  },
+  "4029": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    13.0,
+    22.0
+   ],
+   "done_s": 24.0,
+   "length": 818
+  },
+  "4034": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    13.0,
+    22.0
+   ],
+   "done_s": 23.0,
+   "length": 806
+  },
+  "4036": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    15.0,
+    25.0
+   ],
+   "done_s": 26.0,
+   "length": 872
+  },
+  "4038": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    16.0,
+    21.0
+   ],
+   "done_s": 23.0,
+   "length": 793
+  },
+  "4048": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    13.0,
+    21.0
+   ],
+   "done_s": 22.0,
+   "length": 784
+  },
+  "4053": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    13.0,
+    21.0
+   ],
+   "done_s": 23.0,
+   "length": 775
+  },
+  "4055": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    13.0,
+    17.0
+   ],
+   "done_s": 20.0,
+   "length": 686
+  },
+  "4065": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    14.0,
+    20.0
+   ],
+   "done_s": 23.0,
+   "length": 789
+  },
+  "4067": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    14.0,
+    20.0
+   ],
+   "done_s": 21.0,
+   "length": 772
+  },
+  "4069": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    12.0,
+    18.0
+   ],
+   "done_s": 20.0,
+   "length": 705
+  },
+  "4073": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    10.0,
+    16.0
+   ],
+   "done_s": 17.0,
+   "length": 605
+  },
+  "4078": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    10.0,
+    16.0
+   ],
+   "done_s": 17.0,
+   "length": 601
+  },
+  "4083": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    null,
+    13.0
+   ],
+   "done_s": 20.0,
+   "length": 724
+  },
+  "4090": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    12.0,
+    20.0
+   ],
+   "done_s": 22.0,
+   "length": 794
+  },
+  "4092": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    11.0,
+    18.0
+   ],
+   "done_s": 19.0,
+   "length": 720
+  },
+  "4095": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    13.0,
+    21.0
+   ],
+   "done_s": 22.0,
+   "length": 738
+  },
+  "4096": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    15.0,
+    22.0
+   ],
+   "done_s": 24.0,
+   "length": 841
+  },
+  "4099": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    13.0,
+    18.0
+   ],
+   "done_s": 19.0,
+   "length": 679
+  },
+  "4101": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    12.0,
+    17.0
+   ],
+   "done_s": 19.0,
+   "length": 704
+  },
+  "4104": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    15.0,
+    21.0
+   ],
+   "done_s": 24.0,
+   "length": 766
+  },
+  "4107": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    13.0,
+    16.0
+   ],
+   "done_s": 20.0,
+   "length": 679
+  },
+  "4108": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    13.0,
+    18.0
+   ],
+   "done_s": 21.0,
+   "length": 713
+  },
+  "4115": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    12.0,
+    15.0
+   ],
+   "done_s": 18.0,
+   "length": 614
+  },
+  "4116": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    10.0,
+    17.0
+   ],
+   "done_s": 18.0,
+   "length": 650
+  },
+  "4117": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    10.0,
+    15.0
+   ],
+   "done_s": 16.0,
+   "length": 584
+  },
+  "4119": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    11.0,
+    16.0
+   ],
+   "done_s": 18.0,
+   "length": 623
+  },
+  "4122": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    16.0,
+    23.0
+   ],
+   "done_s": 26.0,
+   "length": 891
+  },
+  "4125": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    12.0,
+    17.0
+   ],
+   "done_s": 18.0,
+   "length": 697
+  },
+  "4129": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    15.0,
+    23.0
+   ],
+   "done_s": 25.0,
+   "length": 866
+  },
+  "4131": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    9.0,
+    14.0
+   ],
+   "done_s": 16.0,
+   "length": 549
+  },
+  "4132": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    11.0,
+    17.0
+   ],
+   "done_s": 18.0,
+   "length": 701
+  },
+  "5002": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    23.0,
+    30.0
+   ],
+   "done_s": 31.0,
+   "length": 1032
+  },
+  "5004": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    22.0,
+    29.0
+   ],
+   "done_s": 32.0,
+   "length": 1156
+  },
+  "5006": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    19.0,
+    28.0
+   ],
+   "done_s": 31.0,
+   "length": 1088
+  },
+  "5007": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    25.0
+   ],
+   "done_s": 28.0,
+   "length": 964
+  },
+  "5009": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    21.0,
+    30.0
+   ],
+   "done_s": 34.0,
+   "length": 1138
+  },
+  "5010": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    20.0,
+    30.0
+   ],
+   "done_s": 32.0,
+   "length": 1154
+  },
+  "5017": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    19.0,
+    26.0
+   ],
+   "done_s": 28.0,
+   "length": 947
+  },
+  "6000": {
+   "start_s": 16.0,
+   "stage_starts_s": [
+    16.0,
+    32.0,
+    43.0
+   ],
+   "done_s": 47.0,
+   "length": 1624
+  },
+  "6001": {
+   "start_s": 11.0,
+   "stage_starts_s": [
+    11.0,
+    21.0,
+    36.0
+   ],
+   "done_s": 39.0,
+   "length": 1428
+  },
+  "6003": {
+   "start_s": 15.0,
+   "stage_starts_s": [
+    15.0,
+    24.0,
+    38.0
+   ],
+   "done_s": 40.0,
+   "length": 1412
+  },
+  "6004": {
+   "start_s": 11.0,
+   "stage_starts_s": [
+    11.0,
+    24.0,
+    36.0
+   ],
+   "done_s": 46.0,
+   "length": 1540
+  },
+  "6006": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    19.0,
+    34.0
+   ],
+   "done_s": 37.0,
+   "length": 1339
+  },
+  "6007": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    21.0,
+    32.0
+   ],
+   "done_s": 37.0,
+   "length": 1300
+  },
+  "6016": {
+   "start_s": 18.0,
+   "stage_starts_s": [
+    18.0,
+    null,
+    33.0
+   ],
+   "done_s": 44.0,
+   "length": 1524
+  },
+  "6019": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    21.0,
+    33.0
+   ],
+   "done_s": 35.0,
+   "length": 1223
+  },
+  "6021": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    26.0
+   ],
+   "done_s": 28.0,
+   "length": 990
+  },
+  "6027": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    21.0,
+    30.0
+   ],
+   "done_s": 31.0,
+   "length": 1097
+  },
+  "6028": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    20.0,
+    29.0
+   ],
+   "done_s": 34.0,
+   "length": 1174
+  },
+  "6034": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    19.0,
+    29.0
+   ],
+   "done_s": 31.0,
+   "length": 1069
+  },
+  "6036": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    18.0,
+    25.0
+   ],
+   "done_s": 28.0,
+   "length": 973
+  },
+  "6037": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    20.0,
+    30.0
+   ],
+   "done_s": 31.0,
+   "length": 1080
+  },
+  "6038": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    18.0,
+    27.0
+   ],
+   "done_s": 30.0,
+   "length": 1073
+  },
+  "6044": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    18.0,
+    24.0
+   ],
+   "done_s": 27.0,
+   "length": 946
+  },
+  "6045": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    17.0,
+    26.0
+   ],
+   "done_s": 29.0,
+   "length": 1007
+  },
+  "6049": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    21.0,
+    29.0
+   ],
+   "done_s": 32.0,
+   "length": 1070
+  }
+ },
+ "_usage": {
+  "0": {
+   "input_tokens": 17693,
+   "output_tokens": 2049,
+   "cache_creation_input_tokens": 2136,
+   "cache_read_input_tokens": 0,
+   "cost_usd": 0.12243,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6": {
+   "input_tokens": 17693,
+   "output_tokens": 1994,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11108,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "1000": {
+   "input_tokens": 21329,
+   "output_tokens": 2167,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12908,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "1002": {
+   "input_tokens": 21935,
+   "output_tokens": 2215,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13247,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4039": {
+   "input_tokens": 15875,
+   "output_tokens": 1859,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10111,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4120": {
+   "input_tokens": 14057,
+   "output_tokens": 1804,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09274,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5011": {
+   "input_tokens": 23147,
+   "output_tokens": 2726,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14754,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5016": {
+   "input_tokens": 20117,
+   "output_tokens": 2075,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.1224,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6035": {
+   "input_tokens": 18905,
+   "output_tokens": 2381,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12367,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6039": {
+   "input_tokens": 24359,
+   "output_tokens": 2381,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14548,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "3": {
+   "input_tokens": 17087,
+   "output_tokens": 2082,
+   "cache_creation_input_tokens": 2136,
+   "cache_read_input_tokens": 0,
+   "cost_usd": 0.12067,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "7": {
+   "input_tokens": 17693,
+   "output_tokens": 2579,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12278,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "9": {
+   "input_tokens": 16481,
+   "output_tokens": 2175,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10985,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "10": {
+   "input_tokens": 15875,
+   "output_tokens": 2422,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11237,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "11": {
+   "input_tokens": 14663,
+   "output_tokens": 2558,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11024,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "13": {
+   "input_tokens": 38270,
+   "output_tokens": 3107,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.21607,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "1003": {
+   "input_tokens": 18905,
+   "output_tokens": 2384,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12373,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "1004": {
+   "input_tokens": 38927,
+   "output_tokens": 2533,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.20722,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "1005": {
+   "input_tokens": 18905,
+   "output_tokens": 1976,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11557,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "1006": {
+   "input_tokens": 23753,
+   "output_tokens": 2731,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.15006,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4000": {
+   "input_tokens": 16481,
+   "output_tokens": 2089,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10813,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4002": {
+   "input_tokens": 18299,
+   "output_tokens": 2827,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13016,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4003": {
+   "input_tokens": 16481,
+   "output_tokens": 1936,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10507,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4004": {
+   "input_tokens": 14057,
+   "output_tokens": 1638,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.08942,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4005": {
+   "input_tokens": 34144,
+   "output_tokens": 2422,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.18587,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4006": {
+   "input_tokens": 15269,
+   "output_tokens": 1859,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09868,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4007": {
+   "input_tokens": 14663,
+   "output_tokens": 1831,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.0957,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4008": {
+   "input_tokens": 14663,
+   "output_tokens": 1976,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.0986,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4014": {
+   "input_tokens": 17693,
+   "output_tokens": 2156,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11432,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4021": {
+   "input_tokens": 20117,
+   "output_tokens": 2292,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12674,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4025": {
+   "input_tokens": 17087,
+   "output_tokens": 2138,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11154,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4026": {
+   "input_tokens": 20117,
+   "output_tokens": 2727,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13544,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4028": {
+   "input_tokens": 38539,
+   "output_tokens": 3379,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.22259,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4029": {
+   "input_tokens": 17087,
+   "output_tokens": 2315,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11508,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4034": {
+   "input_tokens": 16481,
+   "output_tokens": 1985,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10605,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4036": {
+   "input_tokens": 18299,
+   "output_tokens": 2974,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.1331,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4038": {
+   "input_tokens": 16481,
+   "output_tokens": 2162,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10959,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4048": {
+   "input_tokens": 16481,
+   "output_tokens": 1772,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10179,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4052": {
+   "input_tokens": 9209,
+   "output_tokens": 814,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.05354,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4053": {
+   "input_tokens": 15875,
+   "output_tokens": 1810,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10013,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4055": {
+   "input_tokens": 14057,
+   "output_tokens": 1821,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09308,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4065": {
+   "input_tokens": 34290,
+   "output_tokens": 2656,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.19113,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4067": {
+   "input_tokens": 32701,
+   "output_tokens": 2226,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.17618,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4069": {
+   "input_tokens": 14663,
+   "output_tokens": 1738,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09384,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4073": {
+   "input_tokens": 12845,
+   "output_tokens": 2076,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09333,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4078": {
+   "input_tokens": 12845,
+   "output_tokens": 1882,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.08945,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4083": {
+   "input_tokens": 15269,
+   "output_tokens": 2048,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10246,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4090": {
+   "input_tokens": 16481,
+   "output_tokens": 1797,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.10229,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4092": {
+   "input_tokens": 14663,
+   "output_tokens": 1960,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09828,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4095": {
+   "input_tokens": 15269,
+   "output_tokens": 1774,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09698,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4096": {
+   "input_tokens": 17693,
+   "output_tokens": 2307,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11734,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4099": {
+   "input_tokens": 14057,
+   "output_tokens": 1943,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09552,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4101": {
+   "input_tokens": 14663,
+   "output_tokens": 1961,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.0983,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4104": {
+   "input_tokens": 15875,
+   "output_tokens": 2374,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11141,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4107": {
+   "input_tokens": 14057,
+   "output_tokens": 1845,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09356,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4108": {
+   "input_tokens": 14663,
+   "output_tokens": 1780,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09468,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4115": {
+   "input_tokens": 12845,
+   "output_tokens": 1704,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.08589,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4116": {
+   "input_tokens": 13451,
+   "output_tokens": 1651,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.08725,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4117": {
+   "input_tokens": 12239,
+   "output_tokens": 1614,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.08166,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4119": {
+   "input_tokens": 12845,
+   "output_tokens": 2034,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09249,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4122": {
+   "input_tokens": 18299,
+   "output_tokens": 3032,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13426,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4125": {
+   "input_tokens": 14663,
+   "output_tokens": 1780,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09468,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4129": {
+   "input_tokens": 17693,
+   "output_tokens": 2151,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.11422,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4131": {
+   "input_tokens": 11633,
+   "output_tokens": 1573,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.07842,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "4132": {
+   "input_tokens": 14663,
+   "output_tokens": 1827,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.09562,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5002": {
+   "input_tokens": 21329,
+   "output_tokens": 2930,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14434,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5004": {
+   "input_tokens": 23753,
+   "output_tokens": 2354,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14252,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5006": {
+   "input_tokens": 22541,
+   "output_tokens": 2356,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13771,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5007": {
+   "input_tokens": 20117,
+   "output_tokens": 2178,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12446,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5009": {
+   "input_tokens": 23147,
+   "output_tokens": 2245,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13792,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5010": {
+   "input_tokens": 23753,
+   "output_tokens": 2479,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14502,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "5017": {
+   "input_tokens": 40145,
+   "output_tokens": 2639,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.21421,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6000": {
+   "input_tokens": 68567,
+   "output_tokens": 4073,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.35658,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6001": {
+   "input_tokens": 60195,
+   "output_tokens": 3695,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.31553,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6003": {
+   "input_tokens": 29207,
+   "output_tokens": 2522,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.1677,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6004": {
+   "input_tokens": 31631,
+   "output_tokens": 2922,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.18539,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6006": {
+   "input_tokens": 27389,
+   "output_tokens": 4014,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.19026,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6007": {
+   "input_tokens": 26783,
+   "output_tokens": 3139,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.17034,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6016": {
+   "input_tokens": 31025,
+   "output_tokens": 3135,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.18723,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6019": {
+   "input_tokens": 24965,
+   "output_tokens": 3053,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.16135,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6021": {
+   "input_tokens": 20117,
+   "output_tokens": 3101,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14292,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6027": {
+   "input_tokens": 22541,
+   "output_tokens": 2369,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13797,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6028": {
+   "input_tokens": 24359,
+   "output_tokens": 2937,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.1566,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6034": {
+   "input_tokens": 21935,
+   "output_tokens": 2431,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13679,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6036": {
+   "input_tokens": 20117,
+   "output_tokens": 2423,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.12936,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6037": {
+   "input_tokens": 21935,
+   "output_tokens": 3014,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14845,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6038": {
+   "input_tokens": 21935,
+   "output_tokens": 2989,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.14795,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6044": {
+   "input_tokens": 40661,
+   "output_tokens": 2997,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4272,
+   "cost_usd": 0.22344,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6045": {
+   "input_tokens": 20723,
+   "output_tokens": 3024,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.1438,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "6049": {
+   "input_tokens": 21935,
+   "output_tokens": 2308,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2136,
+   "cost_usd": 0.13433,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  }
+ },
+ "_errors": {
+  "4052": "no stage frame: every frame decoded as 'Done'"
+ },
+ "6": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   720
+  ]
+ ],
+ "1000": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   630,
+   780
+  ],
+  [
+   630,
+   780,
+   870
+  ]
+ ],
+ "4120": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   510
+  ],
+  [
+   390,
+   510,
+   570
+  ]
+ ],
+ "4039": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   660
+  ]
+ ],
+ "5016": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   480,
+   720
+  ],
+  [
+   480,
+   720,
+   780
+  ]
+ ],
+ "0": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   660
+  ],
+  [
+   360,
+   660,
+   780
+  ]
+ ],
+ "6035": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   690
+  ],
+  [
+   510,
+   690,
+   810
+  ]
+ ],
+ "1002": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   540,
+   630
+  ],
+  [
+   540,
+   630,
+   930
+  ]
+ ],
+ "6039": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   660,
+   1020
+  ],
+  [
+   660,
+   1020,
+   1080
+  ]
+ ],
+ "5011": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   540,
+   900
+  ],
+  [
+   540,
+   900,
+   990
+  ]
+ ],
+ "3": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   300,
+   570
+  ],
+  [
+   300,
+   570,
+   720
+  ]
+ ],
+ "7": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   300,
+   660
+  ],
+  [
+   300,
+   660,
+   750
+  ]
+ ],
+ "9": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   330,
+   630
+  ],
+  [
+   330,
+   630,
+   690
+  ]
+ ],
+ "10": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   300,
+   600
+  ],
+  [
+   300,
+   600,
+   660
+  ]
+ ],
+ "11": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   330,
+   570
+  ],
+  [
+   330,
+   570,
+   630
+  ]
+ ],
+ "13": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   330,
+   750
+  ],
+  [
+   330,
+   750,
+   810
+  ]
+ ],
+ "1003": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   780
+  ]
+ ],
+ "1004": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   600
+  ],
+  [
+   510,
+   600,
+   780
+  ]
+ ],
+ "1005": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   720
+  ],
+  [
+   510,
+   720,
+   750
+  ]
+ ],
+ "1006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   750,
+   900
+  ],
+  [
+   750,
+   900,
+   1050
+  ]
+ ],
+ "4000": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   480
+  ],
+  [
+   390,
+   480,
+   690
+  ]
+ ],
+ "4002": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   810
+  ]
+ ],
+ "4003": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   450,
+   660
+  ],
+  [
+   450,
+   660,
+   690
+  ]
+ ],
+ "4004": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   540
+  ],
+  [
+   360,
+   540,
+   570
+  ]
+ ],
+ "4005": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   600
+  ],
+  [
+   360,
+   600,
+   660
+  ]
+ ],
+ "4006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   570
+  ],
+  [
+   390,
+   570,
+   630
+  ]
+ ],
+ "4007": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   600
+  ],
+  [
+   390,
+   600,
+   630
+  ]
+ ],
+ "4008": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   570
+  ],
+  [
+   360,
+   570,
+   600
+  ]
+ ],
+ "4014": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   420,
+   690
+  ],
+  [
+   420,
+   690,
+   720
+  ]
+ ],
+ "4021": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   570,
+   810
+  ],
+  [
+   570,
+   810,
+   870
+  ]
+ ],
+ "4025": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   660
+  ],
+  [
+   390,
+   660,
+   720
+  ]
+ ],
+ "4026": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   540
+  ],
+  [
+   510,
+   540,
+   840
+  ]
+ ],
+ "4028": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   450,
+   720
+  ],
+  [
+   450,
+   720,
+   780
+  ]
+ ],
+ "4029": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   660
+  ],
+  [
+   390,
+   660,
+   720
+  ]
+ ],
+ "4034": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   660
+  ],
+  [
+   390,
+   660,
+   690
+  ]
+ ],
+ "4036": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   450,
+   750
+  ],
+  [
+   450,
+   750,
+   780
+  ]
+ ],
+ "4038": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   480,
+   630
+  ],
+  [
+   480,
+   630,
+   690
+  ]
+ ],
+ "4048": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   660
+  ]
+ ],
+ "4053": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   690
+  ]
+ ],
+ "4055": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   510
+  ],
+  [
+   390,
+   510,
+   600
+  ]
+ ],
+ "4065": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   420,
+   600
+  ],
+  [
+   420,
+   600,
+   690
+  ]
+ ],
+ "4067": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   420,
+   600
+  ],
+  [
+   420,
+   600,
+   630
+  ]
+ ],
+ "4069": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   540
+  ],
+  [
+   360,
+   540,
+   600
+  ]
+ ],
+ "4073": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   300,
+   480
+  ],
+  [
+   300,
+   480,
+   510
+  ]
+ ],
+ "4078": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   300,
+   480
+  ],
+  [
+   300,
+   480,
+   510
+  ]
+ ],
+ "4083": [
+  [
+   "Put the fan in the box",
+   "Close the lid"
+  ],
+  [
+   0,
+   390
+  ],
+  [
+   390,
+   600
+  ]
+ ],
+ "4090": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   600
+  ],
+  [
+   360,
+   600,
+   660
+  ]
+ ],
+ "4092": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   330,
+   540
+  ],
+  [
+   330,
+   540,
+   570
+  ]
+ ],
+ "4095": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   660
+  ]
+ ],
+ "4096": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   450,
+   660
+  ],
+  [
+   450,
+   660,
+   720
+  ]
+ ],
+ "4099": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   540
+  ],
+  [
+   390,
+   540,
+   570
+  ]
+ ],
+ "4101": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   510
+  ],
+  [
+   360,
+   510,
+   570
+  ]
+ ],
+ "4104": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   450,
+   630
+  ],
+  [
+   450,
+   630,
+   720
+  ]
+ ],
+ "4107": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   480
+  ],
+  [
+   390,
+   480,
+   600
+  ]
+ ],
+ "4108": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   390,
+   540
+  ],
+  [
+   390,
+   540,
+   630
+  ]
+ ],
+ "4115": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   450
+  ],
+  [
+   360,
+   450,
+   540
+  ]
+ ],
+ "4116": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   300,
+   510
+  ],
+  [
+   300,
+   510,
+   540
+  ]
+ ],
+ "4117": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   300,
+   450
+  ],
+  [
+   300,
+   450,
+   480
+  ]
+ ],
+ "4119": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   330,
+   480
+  ],
+  [
+   330,
+   480,
+   540
+  ]
+ ],
+ "4122": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   480,
+   690
+  ],
+  [
+   480,
+   690,
+   780
+  ]
+ ],
+ "4125": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   360,
+   510
+  ],
+  [
+   360,
+   510,
+   540
+  ]
+ ],
+ "4129": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   450,
+   690
+  ],
+  [
+   450,
+   690,
+   750
+  ]
+ ],
+ "4131": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   270,
+   420
+  ],
+  [
+   270,
+   420,
+   480
+  ]
+ ],
+ "4132": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   330,
+   510
+  ],
+  [
+   330,
+   510,
+   540
+  ]
+ ],
+ "5002": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   690,
+   900
+  ],
+  [
+   690,
+   900,
+   930
+  ]
+ ],
+ "5004": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   660,
+   870
+  ],
+  [
+   660,
+   870,
+   960
+  ]
+ ],
+ "5006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   570,
+   840
+  ],
+  [
+   570,
+   840,
+   930
+  ]
+ ],
+ "5007": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   840
+  ]
+ ],
+ "5009": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   630,
+   900
+  ],
+  [
+   630,
+   900,
+   1020
+  ]
+ ],
+ "5010": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   600,
+   900
+  ],
+  [
+   600,
+   900,
+   960
+  ]
+ ],
+ "5017": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   570,
+   780
+  ],
+  [
+   570,
+   780,
+   840
+  ]
+ ],
+ "6000": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   960,
+   1290
+  ],
+  [
+   960,
+   1290,
+   1410
+  ]
+ ],
+ "6001": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   630,
+   1080
+  ],
+  [
+   630,
+   1080,
+   1170
+  ]
+ ],
+ "6003": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   720,
+   1140
+  ],
+  [
+   720,
+   1140,
+   1200
+  ]
+ ],
+ "6004": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   720,
+   1080
+  ],
+  [
+   720,
+   1080,
+   1380
+  ]
+ ],
+ "6006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   570,
+   1020
+  ],
+  [
+   570,
+   1020,
+   1110
+  ]
+ ],
+ "6007": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   630,
+   960
+  ],
+  [
+   630,
+   960,
+   1110
+  ]
+ ],
+ "6016": [
+  [
+   "Put the fan in the box",
+   "Close the lid"
+  ],
+  [
+   0,
+   990
+  ],
+  [
+   990,
+   1320
+  ]
+ ],
+ "6019": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   630,
+   990
+  ],
+  [
+   630,
+   990,
+   1050
+  ]
+ ],
+ "6021": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   780
+  ],
+  [
+   510,
+   780,
+   840
+  ]
+ ],
+ "6027": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   630,
+   900
+  ],
+  [
+   630,
+   900,
+   930
+  ]
+ ],
+ "6028": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   600,
+   870
+  ],
+  [
+   600,
+   870,
+   1020
+  ]
+ ],
+ "6034": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   570,
+   870
+  ],
+  [
+   570,
+   870,
+   930
+  ]
+ ],
+ "6036": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   540,
+   750
+  ],
+  [
+   540,
+   750,
+   840
+  ]
+ ],
+ "6037": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   600,
+   900
+  ],
+  [
+   600,
+   900,
+   930
+  ]
+ ],
+ "6038": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   540,
+   810
+  ],
+  [
+   540,
+   810,
+   900
+  ]
+ ],
+ "6044": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   540,
+   720
+  ],
+  [
+   540,
+   720,
+   810
+  ]
+ ],
+ "6045": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   510,
+   780
+  ],
+  [
+   510,
+   780,
+   870
+  ]
+ ],
+ "6049": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   0,
+   630,
+   870
+  ],
+  [
+   630,
+   870,
+   960
+  ]
+ ]
+}

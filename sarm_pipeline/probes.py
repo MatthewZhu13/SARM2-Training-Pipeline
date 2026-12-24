@@ -70,7 +70,8 @@ def probe_cache(cache: Cache, episodes: list[int], seed: int = 0) -> tuple[Cache
     pc = Cache(ids, dict(zip(ids, lengths)), dict(zip(ids, starts.tolist())),
                {cam: np.ascontiguousarray(cache.emb[cam][allr]) for cam in cache.cameras},
                cache.state[allr], cache.stage[allt], cache.progress[allt], cache.stage_names, cache.stage_emb,
-               cache.task_emb, cache.state_mean, cache.state_std, cache.alpha)
+               cache.task_emb, cache.state_mean, cache.state_std, cache.alpha, motion_scale=cache.motion_scale)
+    # (window.motion_hz: motion is computed from this edited row order, clamped at each probe's own start)
     return pc, pd.DataFrame(meta).set_index("probe")
 
 

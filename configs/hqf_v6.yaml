@@ -1,0 +1,30 @@
+# v6 labels (LABEL_TAG=v6 CFG=configs/hqf_v6.yaml, README "v6"): hqf_pilot + a short finishing stage after the final
+# fold, a fixed 0.03 progress share for it, a hold-weighted stage labeler with a share-matched hold cutoff, and a
+# 20k-step reward model. Label files: scripts/claude_to_recipe.py --config configs/hqf_v6.yaml --finishing.
+extends: hqf_pilot.yaml
+
+stages:
+  names:
+    - Do first fold with both arms
+    - Slide t-shirt closer
+    - Do second fold with both arms
+    - Do third fold with one arm
+    - Do final fold with one arm to make a nice square folded t-shirt
+    - "Finish: adjust the folded t-shirt"
+  # Last lay-over -> Claude's final outline (done). Optional: episodes without one are not incomplete (smoothness.py);
+  # no holds inside it (not a fold stage); evaluate.py adds `finishing` metrics.
+  finishing: "Finish: adjust the folded t-shirt"
+  text_file: text_v6.pt                  # stage-name embeddings for this list: `python -m sarm_pipeline text`
+  groups:                                # merged with hqf_pilot's three groups
+    finishing: [5]
+
+labels:
+  fixed_shares:                          # this stage's slice of the bar; the others share 0.97 by time (labels.py)
+    "Finish: adjust the folded t-shirt": 0.03
+
+episode_stage:
+  hold_pos_weight: 4.0                   # hold BCE weight on hold frames (~ active/held fold-stage frames in v6 seed)
+  hold_share: auto                       # pseudo.py: p_hold cutoff matching Claude's seed held share (not 0.5)
+
+reward_model:
+  steps: 20000                           # plateaus by ~5k of 30k (CLAUDE.md); 20k leaves room

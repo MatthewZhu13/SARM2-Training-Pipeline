@@ -232,3 +232,8 @@ splits/client_*
 # Generated outputs (regenerate on the box)
 reports/
 data/hf_cache/
+
+# Session notes for Claude / other agents (local only)
+CLAUDE.md
+CLAUDE.local.md
+LOG.md

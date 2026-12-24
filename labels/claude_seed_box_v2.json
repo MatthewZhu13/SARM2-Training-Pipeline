@@ -1,0 +1,1436 @@
+{
+ "_protocol": "Claude API labels (vlm_label label-claude), 1 fps top camera with the wrist views tiled underneath, blind; a stage starts on the first frame a gripper touches the fan, a side flap or the lid to begin it (prompt v3+), the first stage at Claude's first touch (_times start_s, --not-started): frames before it are Not started, outside every stage (class dummy, progress 0)",
+ "_unclear": [
+  4052
+ ],
+ "_notes": {
+  "4052": "not used: Claude status failed_no_stages",
+  "4083": "skips ['Fold in the side flaps'] (Claude saw no frame of it); kept as is",
+  "6016": "skips ['Fold in the side flaps'] (Claude saw no frame of it); kept as is"
+ },
+ "_task_end": "Last stage ends at the task-done time (done file of the same tag); frames after are outside every stage (progress 1.0).",
+ "_source": {
+  "file": "labels/vlm/box_claude_v2.json (sha256 99231c79d5139f44)",
+  "model": "claude-opus-5-5",
+  "prompt_file": "prompts/box_claude.yaml",
+  "prompt_sha256": "25b1e773eb6ee31321546bf67b02eb51015469097b8a78e229e921fd1408b073",
+  "made_by": "scripts/claude_to_recipe.py",
+  "not_started": true,
+  "hold": true
+ },
+ "_hold_rule": "Hold = frames inside a hold stage (Put the fan in the box, Fold in the side flaps, Close the lid) where Claude's per-second notes are clearly not folding (sarm_pipeline/hold.py is_hold), runs of >= 2 notes; [start, end) frames. Stage-aware progress stays flat there.",
+ "_hold": {
+  "0": [
+   [
+    300,
+    360
+   ]
+  ],
+  "10": [
+   [
+    240,
+    300
+   ],
+   [
+    540,
+    600
+   ]
+  ],
+  "11": [
+   [
+    240,
+    330
+   ],
+   [
+    510,
+    570
+   ]
+  ],
+  "13": [
+   [
+    270,
+    330
+   ]
+  ],
+  "1002": [
+   [
+    420,
+    540
+   ]
+  ],
+  "1003": [
+   [
+    360,
+    510
+   ],
+   [
+    690,
+    750
+   ]
+  ],
+  "1006": [
+   [
+    630,
+    750
+   ]
+  ],
+  "2006": [],
+  "2008": [
+   [
+    450,
+    510
+   ],
+   [
+    540,
+    600
+   ]
+  ],
+  "2019": [
+   [
+    420,
+    480
+   ],
+   [
+    510,
+    570
+   ]
+  ],
+  "2022": [
+   [
+    420,
+    510
+   ]
+  ],
+  "2026": [
+   [
+    390,
+    510
+   ],
+   [
+    690,
+    750
+   ]
+  ],
+  "2030": [
+   [
+    630,
+    690
+   ]
+  ],
+  "2040": [
+   [
+    420,
+    570
+   ],
+   [
+    840,
+    900
+   ]
+  ],
+  "2041": [
+   [
+    360,
+    420
+   ]
+  ],
+  "4000": [
+   [
+    300,
+    390
+   ]
+  ],
+  "4002": [
+   [
+    420,
+    510
+   ]
+  ],
+  "4005": [
+   [
+    270,
+    360
+   ]
+  ],
+  "4014": [
+   [
+    330,
+    420
+   ]
+  ],
+  "4021": [
+   [
+    420,
+    480
+   ],
+   [
+    510,
+    570
+   ],
+   [
+    720,
+    810
+   ]
+  ],
+  "4025": [
+   [
+    330,
+    390
+   ],
+   [
+    600,
+    660
+   ]
+  ],
+  "4028": [
+   [
+    330,
+    450
+   ]
+  ],
+  "4029": [
+   [
+    300,
+    390
+   ]
+  ],
+  "4036": [
+   [
+    390,
+    450
+   ],
+   [
+    690,
+    750
+   ]
+  ],
+  "4039": [
+   [
+    300,
+    390
+   ]
+  ],
+  "4048": [
+   [
+    300,
+    360
+   ],
+   [
+    570,
+    630
+   ]
+  ],
+  "4053": [
+   [
+    300,
+    390
+   ],
+   [
+    540,
+    630
+   ]
+  ],
+  "4069": [
+   [
+    270,
+    360
+   ],
+   [
+    480,
+    540
+   ]
+  ],
+  "4073": [
+   [
+    240,
+    300
+   ],
+   [
+    420,
+    480
+   ]
+  ],
+  "4078": [
+   [
+    240,
+    300
+   ],
+   [
+    420,
+    480
+   ]
+  ],
+  "4083": [
+   [
+    300,
+    390
+   ]
+  ],
+  "4090": [
+   [
+    300,
+    360
+   ],
+   [
+    510,
+    600
+   ]
+  ],
+  "4092": [
+   [
+    240,
+    330
+   ]
+  ],
+  "4095": [
+   [
+    300,
+    390
+   ],
+   [
+    570,
+    630
+   ]
+  ],
+  "4101": [
+   [
+    270,
+    360
+   ]
+  ],
+  "4104": [
+   [
+    330,
+    450
+   ]
+  ],
+  "4107": [
+   [
+    300,
+    390
+   ]
+  ],
+  "4115": [
+   [
+    270,
+    360
+   ]
+  ],
+  "4122": [
+   [
+    330,
+    450
+   ]
+  ],
+  "4125": [
+   [
+    270,
+    360
+   ]
+  ],
+  "4132": [
+   [
+    270,
+    330
+   ]
+  ],
+  "5004": [
+   [
+    450,
+    570
+   ],
+   [
+    600,
+    660
+   ],
+   [
+    780,
+    870
+   ]
+  ],
+  "5006": [
+   [
+    420,
+    570
+   ],
+   [
+    780,
+    840
+   ]
+  ],
+  "5007": [
+   [
+    360,
+    510
+   ],
+   [
+    630,
+    690
+   ]
+  ],
+  "5010": [
+   [
+    390,
+    570
+   ],
+   [
+    810,
+    900
+   ]
+  ],
+  "5011": [
+   [
+    450,
+    540
+   ],
+   [
+    810,
+    900
+   ]
+  ],
+  "6000": [
+   [
+    690,
+    930
+   ],
+   [
+    1200,
+    1290
+   ]
+  ],
+  "6001": [
+   [
+    540,
+    630
+   ],
+   [
+    1020,
+    1080
+   ]
+  ],
+  "6004": [
+   [
+    600,
+    720
+   ]
+  ],
+  "6007": [
+   [
+    540,
+    630
+   ]
+  ],
+  "6016": [
+   [
+    840,
+    960
+   ]
+  ],
+  "6019": [
+   [
+    480,
+    540
+   ],
+   [
+    570,
+    630
+   ]
+  ],
+  "6027": [
+   [
+    480,
+    630
+   ],
+   [
+    840,
+    900
+   ]
+  ],
+  "6035": [
+   [
+    420,
+    510
+   ]
+  ],
+  "6036": [
+   [
+    420,
+    540
+   ]
+  ],
+  "6044": [
+   [
+    390,
+    540
+   ]
+  ],
+  "6045": [
+   [
+    450,
+    510
+   ]
+  ]
+ },
+ "0": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   360,
+   660
+  ],
+  [
+   360,
+   660,
+   780
+  ]
+ ],
+ "10": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   90,
+   300,
+   600
+  ],
+  [
+   300,
+   600,
+   660
+  ]
+ ],
+ "11": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   90,
+   330,
+   570
+  ],
+  [
+   330,
+   570,
+   630
+  ]
+ ],
+ "13": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   120,
+   330,
+   750
+  ],
+  [
+   330,
+   750,
+   810
+  ]
+ ],
+ "1002": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   540,
+   630
+  ],
+  [
+   540,
+   630,
+   930
+  ]
+ ],
+ "1003": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   780
+  ]
+ ],
+ "1006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   480,
+   750,
+   900
+  ],
+  [
+   750,
+   900,
+   1050
+  ]
+ ],
+ "2006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   420,
+   510
+  ],
+  [
+   420,
+   510,
+   750
+  ]
+ ],
+ "2008": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   240,
+   600,
+   810
+  ],
+  [
+   600,
+   810,
+   870
+  ]
+ ],
+ "2019": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   570,
+   690
+  ],
+  [
+   570,
+   690,
+   810
+  ]
+ ],
+ "2022": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   510,
+   630
+  ],
+  [
+   510,
+   630,
+   840
+  ]
+ ],
+ "2026": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   840
+  ]
+ ],
+ "2030": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   120,
+   360,
+   690
+  ],
+  [
+   360,
+   690,
+   750
+  ]
+ ],
+ "2040": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   240,
+   570,
+   900
+  ],
+  [
+   570,
+   900,
+   960
+  ]
+ ],
+ "2041": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   420,
+   690
+  ],
+  [
+   420,
+   690,
+   750
+  ]
+ ],
+ "4000": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   390,
+   480
+  ],
+  [
+   390,
+   480,
+   690
+  ]
+ ],
+ "4002": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   810
+  ]
+ ],
+ "4005": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   120,
+   360,
+   600
+  ],
+  [
+   360,
+   600,
+   660
+  ]
+ ],
+ "4014": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   420,
+   690
+  ],
+  [
+   420,
+   690,
+   720
+  ]
+ ],
+ "4021": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   270,
+   570,
+   810
+  ],
+  [
+   570,
+   810,
+   870
+  ]
+ ],
+ "4025": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   390,
+   660
+  ],
+  [
+   390,
+   660,
+   720
+  ]
+ ],
+ "4028": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   450,
+   720
+  ],
+  [
+   450,
+   720,
+   780
+  ]
+ ],
+ "4029": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   390,
+   660
+  ],
+  [
+   390,
+   660,
+   720
+  ]
+ ],
+ "4036": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   240,
+   450,
+   750
+  ],
+  [
+   450,
+   750,
+   780
+  ]
+ ],
+ "4039": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   660
+  ]
+ ],
+ "4048": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   660
+  ]
+ ],
+ "4053": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   690
+  ]
+ ],
+ "4069": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   120,
+   360,
+   540
+  ],
+  [
+   360,
+   540,
+   600
+  ]
+ ],
+ "4073": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   300,
+   480
+  ],
+  [
+   300,
+   480,
+   510
+  ]
+ ],
+ "4078": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   120,
+   300,
+   480
+  ],
+  [
+   300,
+   480,
+   510
+  ]
+ ],
+ "4083": [
+  [
+   "Put the fan in the box",
+   "Close the lid"
+  ],
+  [
+   210,
+   390
+  ],
+  [
+   390,
+   600
+  ]
+ ],
+ "4090": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   360,
+   600
+  ],
+  [
+   360,
+   600,
+   660
+  ]
+ ],
+ "4092": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   330,
+   540
+  ],
+  [
+   330,
+   540,
+   570
+  ]
+ ],
+ "4095": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   120,
+   390,
+   630
+  ],
+  [
+   390,
+   630,
+   660
+  ]
+ ],
+ "4101": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   360,
+   510
+  ],
+  [
+   360,
+   510,
+   570
+  ]
+ ],
+ "4104": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   450,
+   630
+  ],
+  [
+   450,
+   630,
+   720
+  ]
+ ],
+ "4107": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   390,
+   480
+  ],
+  [
+   390,
+   480,
+   600
+  ]
+ ],
+ "4115": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   360,
+   450
+  ],
+  [
+   360,
+   450,
+   540
+  ]
+ ],
+ "4122": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   480,
+   690
+  ],
+  [
+   480,
+   690,
+   780
+  ]
+ ],
+ "4125": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   150,
+   360,
+   510
+  ],
+  [
+   360,
+   510,
+   540
+  ]
+ ],
+ "4132": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   180,
+   330,
+   510
+  ],
+  [
+   330,
+   510,
+   540
+  ]
+ ],
+ "5004": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   240,
+   660,
+   870
+  ],
+  [
+   660,
+   870,
+   960
+  ]
+ ],
+ "5006": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   570,
+   840
+  ],
+  [
+   570,
+   840,
+   930
+  ]
+ ],
+ "5007": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   510,
+   750
+  ],
+  [
+   510,
+   750,
+   840
+  ]
+ ],
+ "5010": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   600,
+   900
+  ],
+  [
+   600,
+   900,
+   960
+  ]
+ ],
+ "5011": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   270,
+   540,
+   900
+  ],
+  [
+   540,
+   900,
+   990
+  ]
+ ],
+ "6000": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   480,
+   960,
+   1290
+  ],
+  [
+   960,
+   1290,
+   1410
+  ]
+ ],
+ "6001": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   330,
+   630,
+   1080
+  ],
+  [
+   630,
+   1080,
+   1170
+  ]
+ ],
+ "6004": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   330,
+   720,
+   1080
+  ],
+  [
+   720,
+   1080,
+   1380
+  ]
+ ],
+ "6007": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   300,
+   630,
+   960
+  ],
+  [
+   630,
+   960,
+   1110
+  ]
+ ],
+ "6016": [
+  [
+   "Put the fan in the box",
+   "Close the lid"
+  ],
+  [
+   540,
+   990
+  ],
+  [
+   990,
+   1320
+  ]
+ ],
+ "6019": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   300,
+   630,
+   990
+  ],
+  [
+   630,
+   990,
+   1050
+  ]
+ ],
+ "6027": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   270,
+   630,
+   900
+  ],
+  [
+   630,
+   900,
+   930
+  ]
+ ],
+ "6035": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   240,
+   510,
+   690
+  ],
+  [
+   510,
+   690,
+   810
+  ]
+ ],
+ "6036": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   240,
+   540,
+   750
+  ],
+  [
+   540,
+   750,
+   840
+  ]
+ ],
+ "6044": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   210,
+   540,
+   720
+  ],
+  [
+   540,
+   720,
+   810
+  ]
+ ],
+ "6045": [
+  [
+   "Put the fan in the box",
+   "Fold in the side flaps",
+   "Close the lid"
+  ],
+  [
+   270,
+   510,
+   780
+  ],
+  [
+   510,
+   780,
+   870
+  ]
+ ]
+}

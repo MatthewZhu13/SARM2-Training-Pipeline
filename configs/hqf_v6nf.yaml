@@ -1,0 +1,14 @@
+# v6 without the finishing stage ("pause fix only"; LABEL_TAG=v6nf CFG=configs/hqf_v6nf.yaml with the v5h label files):
+# hqf_pilot's five stages + the hold-weighted stage labeler with a share-matched hold cutoff + a 20k-step reward model,
+# to tell which v6 change caused the drop in the good-vs-bad final/max scores (LOG.md 2026-12-24).
+extends: hqf_pilot.yaml
+
+episode_stage:
+  hold_pos_weight: 4.0
+  hold_share: auto
+
+reward_model:
+  steps: 20000
+
+eval:
+  decode_back_penalty: 320               # stage may step back after a failure (decode.py); no change on clean test eps (LOG 2026-12-24)

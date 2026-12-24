@@ -58,10 +58,14 @@ window:
   rewind_prob: 0.8                       # per training sample, reward model only
   stall_prob: 0.0                        # frozen-window augmentation, flat progress (dataset.py); try 0.15
   splice_prob: 0.0                       # anchor swapped for a frame 5-30 s earlier, lower progress; try 0.15
+  # jump_prob: 0.15                      # opt-in (unset/0 = off): last k slots shifted 5-30 s back (jump_s), lower progress
+  # undo_prob: 0.15                      # opt-in (unset/0 = off): last k slots played backwards (dataset.py)
   augment_manifest: false                # true: fixed, seeded augmented training set (runs/<run>/reward/augment_manifest.*)
   augment_seed: 42
   augment_variants: 3                    # pre-drawn samples per training frame
   elapsed_time: false                    # true: seconds since episode start as an extra input (stage + reward)
+  # motion_hz: 10                        # opt-in (unset/0 = off): fine joint motion per slot, K = motion_s * motion_hz
+  # motion_s: 1.0                        #   deltas at motion_hz over the last motion_s s (stage + reward; dataset.py)
 
 stage_model:
   window: episode                        # episode | segment (opensarm trains on primitive clips = segment)
@@ -122,12 +126,14 @@ episode_stage:                           # offline whole-episode stage labeler (
   weight_decay: 0.05
   epochs: 60
   batch_episodes: 8
+  hold_weight: 0.5                       # hold-head BCE weight; the head exists only when the seed labels have `_hold`
 
 eval:
   stride: 1                              # label every Nth frame of each test episode
   batch_size: 256
   plot_episodes: 12
   decode: {switch_penalty: 5.0, skip_penalty: 5.0}   # ordered stage decoding, see decode.py
+  # decode_back_penalty: 320            # opt-in backward stage moves (decode.py), stride-1 units (/ stride when decoding); absent = forward only
 
 smoothness:                              # sarm_pipeline/smoothness.py
   gripper_dims: [7, 15]                  # right_gripper.pos, left_gripper.pos

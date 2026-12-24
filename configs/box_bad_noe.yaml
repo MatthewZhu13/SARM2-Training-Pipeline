@@ -1,0 +1,30 @@
+# Good vs odd box episodes (sarm_pipeline/separation.py), like configs/sep_full_folding.yaml for folding.
+# Accepted = the box_v1 test split (Claude test episodes, never trained on); rejected = the noe-exploring session
+# (ETHRC/yams-carton-box-closing-noe-exploring-30-04-2026, id_offset 3000): exploration runs, often starting with the
+# fan already in the box, many short or aborted. Not "failed demos" in the folding sense, so its AUROC is a sanity check.
+# Models and normalization come from separation.train_config (or the --run's saved config); this file says where the
+# separation episodes live and are cached.
+#   python -m sarm_pipeline.separation select --config configs/box_bad_noe.yaml   # writes separation.file
+#   python -m sarm_pipeline.separation embed  --config configs/box_bad_noe.yaml
+#   python -m sarm_pipeline.separation score  --config configs/box_bad_noe.yaml --run <box run>
+extends: box_v1.yaml
+
+dataset:
+  sessions:                              # box_v1's five sessions (accepted) + noe-exploring (rejected)
+    - {name: 19-04-2026, repo_id: ETHRC/yams-carton-box-closing-19-04-2026, root: data/ethrc_box/19-04-2026, id_offset: 0}
+    - {name: fri-tom-mat, repo_id: ETHRC/yams-carton-box-closing-fri-tom-mat-varing-fan-position, root: data/ethrc_box/fri-tom-mat, id_offset: 1000}
+    - {name: noe-exploring, repo_id: ETHRC/yams-carton-box-closing-noe-exploring-30-04-2026, root: data/ethrc_box/noe-exploring, id_offset: 3000}
+    - {name: sat-michael-mat, repo_id: ETHRC/yams-carton-box-closing-sat-michael-mat-varing-fan-position-25-04-2025, root: data/ethrc_box/sat-michael-mat, id_offset: 4000}
+    - {name: tue-tom-mat-2, repo_id: ETHRC/yams-carton-box-closing-tue-tom-mat-2, root: data/ethrc_box/tue-tom-mat-2, id_offset: 5000}
+    - {name: wed-tom-elias, repo_id: ETHRC/yams-carton-box-closing-wed-tom-elias, root: data/ethrc_box/wed-tom-elias, id_offset: 6000}
+  episodes: []                           # filled from separation.file by `separation embed`
+  min_length_s: null
+
+cache_dir: cache/box_noe_sep
+
+separation:
+  train_config: configs/box_v1.yaml
+  file: splits/sep_box_noe.json
+  report_dir: reports/separation_box
+  rejected_sessions: [noe-exploring]     # select: rejected = these sessions' episodes (>= rejected_min_length_s)
+  rejected_min_length_s: 5               # leaves out sub-5-s stubs (0.5-4.7 s)

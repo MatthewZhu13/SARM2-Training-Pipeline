@@ -22,12 +22,29 @@ Two more reward-model augmentations (off by default; window.stall_prob / window.
   splice  the anchor is replaced by a frame 5-30 s earlier in the same episode while the real recent
           history stays; its target is that earlier, lower progress: the scene looking less done
           than a moment ago means progress went down (a regression in state, not in time).
-Each sample gets at most one of stall / splice / rewind.
+Two regression augmentations (off by default; window.jump_prob / window.undo_prob), shaped like a regression
+looks at labeling time, where it fills the last few history slots as well as the anchor:
+  jump    the last k slots (k = 1..n_obs, ending at the anchor) show the same 1 s-spaced stretch shifted d seconds
+          earlier (window.jump_s, default 5-30 s; clamped at the episode start, skipped if the anchor would cross
+          it); older slots unchanged. The scene jumps back to an earlier, less-done state and stays there.
+  undo    the last k slots (k = 2..n_obs) show the episode played backwards from the last un-edited history slot's
+          frame (1 s steps back per slot; with k = n_obs, from the moment 1 s before the first history slot);
+          skipped if that would cross the episode start. The scene goes from more done to less done.
+  Targets are the progress (and the anchor's stage) of the frames shown, in every slot.
+Each sample gets at most one of stall / splice / jump / undo / rewind (one uniform draw picks stall, splice, jump or
+undo by their probabilities; a skipped or unpicked sample may still rewind).
+
+Fine joint motion (off by default; window.motion_hz > 0, window.motion_s): each slot's state also gets the joint
+motion over the last motion_s seconds at motion_hz, K = round(motion_s * motion_hz) deltas
+state[max(f - j * step, episode start)] - state[f] (j = 1..K, step = round(fps / motion_hz) frames) of the normalized
+state, each divided by its root-mean-square over the train episodes' frames (Cache.motion_scale, from load_cache;
+no mean shift, so 0 still means "not moving"). Stall slots (frozen scene) and padding get zeros. Undo slots (clip
+played backwards) get the reversed clip's own past: state[min(f + j * step, episode end - 1)] - state[f].
 """
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +52,7 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset
 
+from .hold import hold_mask
 from .labels import episode_labels, stage_shares
 
 
@@ -53,47 +71,128 @@ class Cache:
     state_mean: np.ndarray
     state_std: np.ndarray
     alpha: np.ndarray                 # stage shares used for stage-aware progress
+    hold: np.ndarray | None = None    # (N,) int8 from the label file's `_hold`: 1 hold, 0 active, -1 episode not listed
+    motion_scale: np.ndarray | None = None   # (K, state_dim) RMS of the motion deltas on train rows (window.motion_hz)
+    # episodes with no stage in their labels (no dataset labels and not in segments_override, e.g. box episodes before
+    # the stage labeler has run): stage dummy, progress 0. Only the stage labeler may load them (require_labels).
+    unlabeled: list[int] = field(default_factory=list)
 
     @property
     def cameras(self) -> list[str]:
         return list(self.emb)
 
 
+def motion_lags(motion_hz: float, motion_s: float = 1.0, fps: int = 30) -> tuple[int, int] | None:
+    """(step in frames, number of deltas K) for window.motion_hz / motion_s; None when off (motion_hz <= 0)."""
+    if not motion_hz or float(motion_hz) <= 0:
+        return None
+    step, k = int(round(fps / float(motion_hz))), int(round(float(motion_s) * float(motion_hz)))
+    if step < 1 or k < 1:
+        raise ValueError(f"window.motion_hz={motion_hz} / motion_s={motion_s} at {fps} fps gives step {step}, K {k}")
+    return step, k
+
+
+def motion_deltas(state: np.ndarray, frames: np.ndarray, ep_start: np.ndarray, step: int, k: int) -> np.ndarray:
+    """(len(frames), k, state_dim): state[max(f - j * step, start)] - state[f] for j = 1..k."""
+    lags = step * np.arange(1, k + 1)
+    prev = np.maximum(np.asarray(frames)[:, None] - lags[None, :], np.asarray(ep_start)[:, None])
+    return state[prev] - state[np.asarray(frames)][:, None, :]
+
+
+def motion_deltas_reversed(state: np.ndarray, frames: np.ndarray, ep_end: np.ndarray, step: int, k: int) -> np.ndarray:
+    """motion_deltas for a clip played backwards (undo slots): its past is the later frames,
+    state[min(f + j * step, end - 1)] - state[f] for j = 1..k (ep_end exclusive)."""
+    lags = step * np.arange(1, k + 1)
+    nxt = np.minimum(np.asarray(frames)[:, None] + lags[None, :], np.asarray(ep_end)[:, None] - 1)
+    return state[nxt] - state[np.asarray(frames)][:, None, :]
+
+
+def motion_scale(state: np.ndarray, row_start: dict[int, int], length: dict[int, int], episodes: list[int],
+                 step: int, k: int) -> np.ndarray:
+    """(k, state_dim) root-mean-square of each motion delta over every frame of `episodes` (floor 1e-3)."""
+    sq = np.zeros((k, state.shape[1]), dtype=np.float64)
+    n = 0
+    for e in episodes:
+        s, ln = row_start[e], length[e]
+        d = motion_deltas(state, np.arange(s, s + ln), np.full(ln, s), step, k).astype(np.float64)
+        sq += (d ** 2).sum(0)
+        n += ln
+    return np.maximum(np.sqrt(sq / max(n, 1)), 1e-3).astype(np.float32)
+
+
 def load_cache(cache_dir: str | Path, cameras: list[str], stage_names: list[str], progress_mode: str,
-               train_episodes: list[int], in_memory: bool = True, segments_override: str | None = None) -> Cache:
-    """Load the cache and build labels. Stats (state normalization, stage shares) come from train episodes only."""
+               train_episodes: list[int], in_memory: bool = True, segments_override: str | None = None,
+               fixed_shares: dict[str, float] | None = None, text_file: str = "text.pt",
+               motion: tuple[int, int] | None = None) -> Cache:
+    """Load the cache and build labels. Stats (state normalization, stage shares) come from train episodes only.
+    fixed_shares: labels.fixed_shares (labels.stage_shares). text_file: the stage-name text embeddings in cache_dir
+    (stages.text_file; another stage list than the one the cache was built with gets its own file, written by
+    `python -m sarm_pipeline text`). motion: motion_lags(...) when window.motion_hz is on -> Cache.motion_scale, the
+    motion deltas' scale, also from train episodes only."""
     cache_dir = Path(cache_dir)
     index = pd.read_parquet(cache_dir / "index.parquet")
     episodes = [int(e) for e in index["episode_index"]]
     length = dict(zip(episodes, index["length"].astype(int)))
     row_start = dict(zip(episodes, index["row_start"].astype(int)))
     segments = {int(k): v for k, v in json.loads((cache_dir / "segments.json").read_text()).items()}
+    holds = {}
     if segments_override:          # relabeled episodes (e.g. labels/hand_train_end.json) replace the dataset's
-        segments.update({int(k): v for k, v in json.loads(Path(segments_override).read_text()).items()
-                         if not k.startswith("_")})
-    text = torch.load(cache_dir / "text.pt")
+        over = json.loads(Path(segments_override).read_text())
+        segments.update({int(k): v for k, v in over.items() if not k.startswith("_")})
+        # `_hold` (scripts/claude_to_recipe.py --hold, pseudo.py): not-folding frames, flat stage-aware progress
+        holds = {int(k): v for k, v in over.get("_hold", {}).items()}
+    if not (cache_dir / text_file).exists():
+        raise FileNotFoundError(f"{cache_dir / text_file} missing; write it with `python -m sarm_pipeline text "
+                                f"--config <config>` (stage-name text embeddings)")
+    text = torch.load(cache_dir / text_file)
     if text["stage_names"][:-1] != list(stage_names):
-        raise ValueError("cache was built with different stage names; rebuild it with `embed`")
+        raise ValueError(f"{text_file} was built with different stage names; rebuild it with `embed` (text.pt) or "
+                         f"`text` (another stages.text_file)")
 
     train_rows = np.concatenate([np.arange(row_start[e], row_start[e] + length[e]) for e in train_episodes])
     raw_state = np.load(cache_dir / "state.npy")
     mean = raw_state[train_rows].mean(0)
     std = np.maximum(raw_state[train_rows].std(0), 1e-6)
 
-    alpha = stage_shares([segments[e] for e in train_episodes], list(stage_names))
+    if any(segments[e][0] for e in train_episodes):
+        alpha = stage_shares([segments[e] for e in train_episodes], list(stage_names), fixed_shares)
+    else:       # no train episode has labels (box: the stage labeler's ensemble / pseudo step, before any label file
+        # covers them); progress is not used there, and SARM2 training / eval refuse such a cache (require_labels)
+        alpha = np.full(len(stage_names), 1.0 / len(stage_names))
+        print("[load_cache] no train episode has stage labels: uniform stage shares (stage labeler use only)")
     stage = np.empty(len(raw_state), dtype=np.int64)
     progress = np.empty(len(raw_state), dtype=np.float32)
+    hold = np.full(len(raw_state), -1, dtype=np.int8) if holds else None
+    unlabeled = []
     for e in episodes:
-        s, p = episode_labels(length[e], segments[e], list(stage_names), alpha, progress_mode)
+        if not segments[e][0]:          # nothing to label from (unlabeled dataset, episode not in the override file)
+            unlabeled.append(e)
+            stage[row_start[e]:row_start[e] + length[e]] = len(stage_names)
+            progress[row_start[e]:row_start[e] + length[e]] = 0.0
+            continue
+        s, p = episode_labels(length[e], segments[e], list(stage_names), alpha, progress_mode, hold=holds.get(e))
         stage[row_start[e]:row_start[e] + length[e]] = s
         progress[row_start[e]:row_start[e] + length[e]] = p
+        if hold is not None and e in holds:
+            hold[row_start[e]:row_start[e] + length[e]] = hold_mask(length[e], holds[e])
 
     emb = {}
     for cam in cameras:
         arr = np.load(cache_dir / f"emb_{cam}.npy", mmap_mode="r")
         emb[cam] = np.ascontiguousarray(arr) if in_memory else arr
-    return Cache(episodes, length, row_start, emb, ((raw_state - mean) / std).astype(np.float32), stage, progress,
-                 text["stage_names"], text["stage_emb"], text["task_emb"], mean, std, alpha)
+    state = ((raw_state - mean) / std).astype(np.float32)
+    scale = motion_scale(state, row_start, length, train_episodes, *motion) if motion else None
+    return Cache(episodes, length, row_start, emb, state, stage, progress,
+                 text["stage_names"], text["stage_emb"], text["task_emb"], mean, std, alpha, hold, scale,
+                 unlabeled=unlabeled)
+
+
+def require_labels(cache: Cache, episodes: list[int], what: str) -> None:
+    """SARM2 training / evaluation need stage labels for every episode they use (see Cache.unlabeled)."""
+    missing = sorted(set(cache.unlabeled) & {int(e) for e in episodes})
+    if missing:
+        raise ValueError(f"{what}: {len(missing)} episodes have no stage labels {missing[:10]}; give them labels "
+                         f"(labels.segments_override, e.g. labels/hand_ens_all_<tag>.json) or exclude them")
 
 
 def frame_window(idx: int, ep_start: int, n_obs_steps: int, frame_gap: int, include_start: bool) -> list[int]:
@@ -149,6 +248,9 @@ class SeededRng(Rng):
 
 TORCH_RNG = _TorchRng()
 
+# augment() kinds; the index is the manifest's kind code (build_manifest)
+KINDS = ("none", "rewind", "stall", "splice", "jump", "undo")
+
 
 class WindowDataset(Dataset):
     """mode = "stage" (stage estimator) or "reward" (reward model)."""
@@ -157,7 +259,8 @@ class WindowDataset(Dataset):
                  max_rewind_steps: int = 0, rewind_prob: float = 0.0, stage_window: str = "episode",
                  anchors: np.ndarray | None = None, stall_prob: float = 0.0, splice_prob: float = 0.0,
                  splice_s: tuple[float, float] = (5.0, 30.0), fps: int = 30, elapsed_time: bool = False,
-                 soft_boundary_s: float = 0.0):
+                 soft_boundary_s: float = 0.0, motion_hz: float = 0.0, motion_s: float = 1.0,
+                 jump_prob: float = 0.0, undo_prob: float = 0.0, jump_s: tuple[float, float] = (5.0, 30.0)):
         if mode not in ("stage", "reward"):
             raise ValueError(mode)
         self.c, self.mode = cache, mode
@@ -168,8 +271,21 @@ class WindowDataset(Dataset):
         self.stall_prob = stall_prob if mode == "reward" else 0.0
         self.splice_prob = splice_prob if mode == "reward" else 0.0
         self.splice_frames = (int(splice_s[0] * fps), int(splice_s[1] * fps))
+        self.jump_prob = jump_prob if mode == "reward" else 0.0     # regression: last k slots shifted earlier
+        self.undo_prob = undo_prob if mode == "reward" else 0.0     # regression: last k slots played backwards
+        self.jump_frames = (int(jump_s[0] * fps), int(jump_s[1] * fps))
+        total = self.stall_prob + self.splice_prob + self.jump_prob + self.undo_prob
+        if total > 1.0 + 1e-9:
+            raise ValueError(f"window stall_prob + splice_prob + jump_prob + undo_prob = {total:.3f} > 1")
         self.fps = fps
         self.elapsed_time = elapsed_time          # extra state input: seconds since episode start / 60 (wall clock)
+        self.motion = motion_lags(motion_hz, motion_s, fps)   # extra state input: fine joint motion, (step, K) or None
+        if self.motion is not None:
+            want = (self.motion[1], cache.state.shape[1])
+            if cache.motion_scale is None or tuple(cache.motion_scale.shape) != want:
+                raise ValueError(f"window.motion_hz is on but the cache's motion_scale is "
+                                 f"{None if cache.motion_scale is None else cache.motion_scale.shape}, not {want}: "
+                                 f"load the cache with load_cache(..., motion=motion_lags(...))")
         self.soft_w = int(round(soft_boundary_s * fps))
         if self.soft_w > 0:
             self._boundaries(cache)
@@ -245,9 +361,10 @@ class WindowDataset(Dataset):
 
     def augment(self, row: int, rng: "Rng | None" = None) -> tuple[list[int], dict[int, int], str]:
         """Frames of the reward window, {slot: frame whose progress is that slot's target} for slots whose
-        target differs from the frame shown (stall), and the kind of edit (none/rewind/stall/splice)."""
+        target differs from the frame shown (stall only), and the kind of edit (KINDS). One uniform draw picks
+        stall / splice / jump / undo by their probabilities; with all four at 0 no draw is made (as before)."""
         rng = rng or TORCH_RNG
-        u = rng.random() if (self.stall_prob or self.splice_prob) else 1.0
+        u = rng.random() if (self.stall_prob or self.splice_prob or self.jump_prob or self.undo_prob) else 1.0
         start = int(self.ep_bounds[row, 0])
         end = int(self.ep_bounds[row, 1])
         if u < self.stall_prob:
@@ -268,6 +385,23 @@ class WindowDataset(Dataset):
                 frames = self.window(row)
                 frames[self.n_obs] = earlier                 # the anchor now shows an earlier state
                 return frames, {}, "splice"
+        elif u < self.stall_prob + self.splice_prob + self.jump_prob:
+            k = rng.integers(1, self.n_obs)                  # most recent slots (ending at the anchor) shifted
+            shift = rng.integers(*self.jump_frames)
+            if row - shift >= start:
+                frames = self.window(row)
+                for slot in range(self.n_obs - k + 1, self.n_obs + 1):
+                    frames[slot] = max(frames[slot] - shift, start)
+                return frames, {}, "jump"
+        elif u < self.stall_prob + self.splice_prob + self.jump_prob + self.undo_prob:
+            k = rng.integers(2, self.n_obs)                  # most recent slots played backwards
+            frames = self.window(row)
+            first = self.n_obs - k + 1
+            base = frames[first - 1] if first > 1 else frames[1] - self.gap   # slot 0 is the episode start
+            if base - k * self.gap >= start:
+                for i in range(1, k + 1):
+                    frames[first + i - 1] = base - i * self.gap
+                return frames, {}, "undo"
         k = self.sample_rewind(row, rng)
         return self.window(row, k), {}, "rewind" if k else "none"
 
@@ -276,7 +410,8 @@ class WindowDataset(Dataset):
         self.manifest = m
         self.anchors = m["anchor"]
 
-    def sample(self, i: int) -> tuple[int, list[int], dict[int, int]]:
+    def sample(self, i: int) -> tuple[int, list[int], dict[int, int], str]:
+        """Anchor row, frames per slot, {slot: target frame} where it differs, and the kind of edit (KINDS)."""
         m = getattr(self, "manifest", None)
         if m is not None:
             row = int(m["anchor"][i])
@@ -284,24 +419,49 @@ class WindowDataset(Dataset):
             keep = fr >= 0
             frames = fr[keep].tolist()
             targets = {int(j): int(t) for j, (f, t) in enumerate(zip(fr[keep], tg[keep])) if f != t}
-            return row, frames, targets
+            return row, frames, targets, KINDS[int(m["kind"][i])]
         row = int(self.anchors[i])
         if self.mode == "reward":
-            frames, targets, _ = self.augment(row)
+            frames, targets, kind = self.augment(row)
         else:
-            frames, targets = self.window(row), {}
-        return row, frames, targets
+            frames, targets, kind = self.window(row), {}, "none"
+        return row, frames, targets, kind
+
+    def edited_slots(self, row: int, frames: list[int]) -> list[int]:
+        """Slots whose frame differs from the un-augmented window (for an undo sample: the slots played backwards;
+        live and manifest samples alike)."""
+        return [j for j, (f, o) in enumerate(zip(frames, self.window(row))) if f != o]
+
+    def stalled_slots(self, frames: list[int], targets: dict[int, int]) -> list[int]:
+        """Slots of a stall sample that show the frozen moment: the run of slots ending at the anchor whose target
+        is the anchor's (the same rule from a manifest, which keeps only targets that differ from the frame)."""
+        tg = [targets.get(j, f) for j, f in enumerate(frames)]
+        j = self.n_obs
+        while j > 0 and tg[j - 1] == tg[self.n_obs]:
+            j -= 1
+        return list(range(j, self.n_obs + 1))
 
     def __getitem__(self, i: int) -> dict:
-        row, frames, targets = self.sample(i)
+        row, frames, targets, kind = self.sample(i)
         n = len(frames)
         idx = np.asarray(frames)
         c = self.c
         img = np.zeros((len(c.cameras), self.slots, next(iter(c.emb.values())).shape[1]), dtype=np.float32)
         for k, cam in enumerate(c.cameras):
             img[k, :n] = c.emb[cam][idx]
-        state = np.zeros((self.slots, c.state.shape[1] + int(self.elapsed_time)), dtype=np.float32)
-        state[:n, :c.state.shape[1]] = c.state[idx]
+        d = c.state.shape[1]
+        n_motion = d * self.motion[1] if self.motion else 0
+        state = np.zeros((self.slots, d + n_motion + int(self.elapsed_time)), dtype=np.float32)
+        state[:n, :d] = c.state[idx]
+        if self.motion:                                    # columns d .. d + K*d; padding slots stay 0
+            mot = motion_deltas(c.state, idx, self.ep_bounds[idx, 0], *self.motion) / c.motion_scale
+            if kind == "stall":                            # frozen scene: the robot looks still
+                mot[self.stalled_slots(frames, targets)] = 0.0
+            elif kind == "undo":                           # played backwards: its past is the later frames
+                sl = self.edited_slots(row, frames)
+                mot[sl] = motion_deltas_reversed(c.state, idx[sl], self.ep_bounds[idx[sl], 1],
+                                                 *self.motion) / c.motion_scale
+            state[:n, d:d + n_motion] = mot.reshape(n, n_motion)
         if self.elapsed_time:
             start = self.ep_bounds[row, 0]
             state[:n, -1] = (self.slot_times(row, n) - start) / self.fps / 60.0
@@ -309,7 +469,7 @@ class WindowDataset(Dataset):
         progress[:n] = c.progress[idx]
         for slot, frame in targets.items():
             progress[slot] = c.progress[frame]
-        # the label is the stage of what the anchor slot shows (differs from `row` after stall/splice)
+        # the label is the stage of what the anchor slot shows (differs from `row` after stall/splice/jump/undo)
         anchor = frames[self.n_obs] if self.mode == "reward" else frames[-1]
         anchor = targets.get(self.n_obs, anchor) if self.mode == "reward" else anchor
         return {
@@ -328,7 +488,7 @@ def build_manifest(ds: "WindowDataset", seed: int, variants: int = 3) -> dict:
 
     frames[i]  : cache rows shown in each slot (-1 = padding)
     targets[i] : cache row whose progress is each slot's target (equal to frames[i] except in a stall)
-    kind[i]    : 0 none, 1 rewind, 2 stall, 3 splice
+    kind[i]    : 0 none, 1 rewind, 2 stall, 3 splice, 4 jump, 5 undo (index into KINDS)
     Same seed + same anchors + same settings -> identical arrays, so every edit can be inspected and the
     training set reproduced exactly."""
     rng = SeededRng(seed)
@@ -337,7 +497,7 @@ def build_manifest(ds: "WindowDataset", seed: int, variants: int = 3) -> dict:
     targets = np.full((n, ds.slots), -1, dtype=np.int64)
     kind = np.zeros(n, dtype=np.int8)
     anchor = np.repeat(np.asarray(ds.anchors, dtype=np.int64), variants)
-    codes = {"none": 0, "rewind": 1, "stall": 2, "splice": 3}
+    codes = {name: code for code, name in enumerate(KINDS)}
     for i, row in enumerate(anchor):
         fr, tg, k = ds.augment(int(row), rng)
         frames[i, :len(fr)] = fr

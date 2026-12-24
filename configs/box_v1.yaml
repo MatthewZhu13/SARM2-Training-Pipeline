@@ -1,0 +1,154 @@
+# SARM2 on the ETHRC box-closing sessions (README "Box packing"): a two-arm bi_yams robot puts a fan into a cardboard box,
+# folds in the two side flaps and closes the lid. Five public LeRobot v3.0 repos, one per recording session, read as one
+# dataset (dataset.sessions; global episode id = id_offset + the session's episode_index). Recipe settings as the main
+# folding model (configs/hqf_v6nf.yaml: hold-weighted stage labeler with a share-matched hold cutoff, 20k reward steps,
+# backward stage decoding 320). Standalone on purpose (no `extends`): the folding stage groups would merge in.
+# Not used: mon-tom-mat (id_offset 2000; no license on its card) and noe-exploring (3000; exploration runs, the
+# bad-example set in configs/box_bad_noe.yaml).
+
+run_name: box_v1
+output_dir: runs
+
+dataset:
+  repo_id: null                          # unused with sessions (vlm_label.check_public checks every session's repo_id)
+  root: null
+  revision: main
+  sessions:                              # GPU box: --set dataset.session_roots.<name>=<dir> if a session lives elsewhere
+    - {name: 19-04-2026, repo_id: ETHRC/yams-carton-box-closing-19-04-2026, root: data/ethrc_box/19-04-2026, id_offset: 0}
+    - {name: fri-tom-mat, repo_id: ETHRC/yams-carton-box-closing-fri-tom-mat-varing-fan-position, root: data/ethrc_box/fri-tom-mat, id_offset: 1000}
+    - {name: sat-michael-mat, repo_id: ETHRC/yams-carton-box-closing-sat-michael-mat-varing-fan-position-25-04-2025, root: data/ethrc_box/sat-michael-mat, id_offset: 4000}
+    - {name: tue-tom-mat-2, repo_id: ETHRC/yams-carton-box-closing-tue-tom-mat-2, root: data/ethrc_box/tue-tom-mat-2, id_offset: 5000}
+    - {name: wed-tom-elias, repo_id: ETHRC/yams-carton-box-closing-wed-tom-elias, root: data/ethrc_box/wed-tom-elias, id_offset: 6000}
+  session_roots: {}                      # name -> directory, overrides the root above
+  episodes: all
+  min_length_s: 10                       # drops two aborted ~3 s recordings (4012, 5019)
+  max_episodes: null
+  cameras:                               # short name -> v3.0 video key; "top" is the camera the labeler and checks use
+    top: observation.images.topdown
+    left: observation.images.left_wrist
+    right: observation.images.right_wrist
+  state_key: observation.state           # 14 dims: left joints 1-6, left gripper, right joints 1-6, right gripper
+  stage_prefix: dense_subtask            # the repos have no stage labels; they come from label files
+  task: Put the fan in the box and close the box
+
+split:
+  seed: 42
+  fractions: {train: 0.8, val: 0.1, test: 0.1}
+  file: splits/box_v1.json               # written by scripts/box_episode_list.py: test = the Claude test episodes
+  exclude_episodes_file: null
+
+stages:
+  names:
+    - Put the fan in the box
+    - Fold in the side flaps
+    - Close the lid
+  groups:                                # MoE gate groups; "dummy" (not started / done) gets its own
+    pick_place: [0]                      # one arm, the fan
+    close_box: [1, 2]                    # both arms on the box's flaps and lid
+  # Stages with holds (flat progress while adjusting / waiting / reaching; sarm_pipeline/hold.py). Default (unset) =
+  # names containing "fold" (folding); here every work stage, and the last one is the "final" stage of the done /
+  # hold metrics (evaluate.final_fold_index).
+  hold_stages:
+    - Put the fan in the box
+    - Fold in the side flaps
+    - Close the lid
+  short_names: ["1 fan into the box", "2 fold in side flaps", "3 close the lid"]   # scripts/render_episode.py
+  subject: fan, a side flap or the lid   # what a stage-starting touch touches (label-file _protocol text)
+
+labels:
+  progress: stage_aware
+
+encoder:
+  ckpt: google/siglip2-base-patch16-224
+  image_size: 224
+  batch_size: 256
+  decode_workers: 6
+  decode_threads: 2
+  chunk_frames: 256
+
+cache_dir: cache/box_v1
+
+window:
+  n_obs_steps: 6
+  frame_gap: 30
+  max_rewind_steps: 3
+  rewind_prob: 0.8
+  stall_prob: 0.0                        # train_final.sh sets 0.15
+  splice_prob: 0.0                       # train_final.sh sets 0.15
+  augment_manifest: false
+  augment_seed: 42
+  augment_variants: 3
+  elapsed_time: false
+
+stage_model:
+  window: episode
+  d_model: 512
+  n_layers: 4
+  n_heads: 8
+  dropout: 0.1
+  alpha_class_loss: 0.0
+  class_weight: none
+  soft_boundary_s: 0.0
+  optim: {lr: 2.5e-5, weight_decay: 0.01, betas: [0.9, 0.95], eps: 1.0e-8, warmup_steps: 1000}
+  steps: 16000
+  batch_size: 64
+
+reward_model:
+  d_model: 512
+  n_layers: 6
+  n_heads: 8
+  dropout: 0.1
+  finetune_stage_model: true
+  stage_loss_weight: 0.25
+  moe:
+    num_experts: 10
+    top_k: 2
+    gate_units: [256]
+    gate_dropout: 0.1
+    gate_act: gelu
+    expert_units: [256, 256, 256]
+    expert_dropout: 0.1
+    expert_act: gelu
+    lambda_balance: 2.5
+    lambda_entropy: 0.5
+    lambda_importance: 0.1
+    alpha_auxiliary: 0.2
+  optim: {lr: 5.0e-5, weight_decay: 5.0e-3, betas: [0.9, 0.95], eps: 1.0e-8, warmup_steps: 1000}
+  steps: 20000                           # as hqf_v6nf
+  batch_size: 64
+
+train:
+  device: auto
+  gpu_mem_fraction: 0.85
+  num_workers: 2
+  grad_clip: 1.0
+  log_every: 50
+  val_every: 1000
+  val_anchors: 2000
+  save_every: 5000
+  early_stop_patience: null
+
+episode_stage:
+  subsample: 10
+  hidden: 256
+  layers: 2
+  dropout: 0.3
+  noise: 0.05
+  label_smoothing: 0.05
+  lr: 1.0e-3
+  weight_decay: 0.05
+  epochs: 60
+  batch_episodes: 8
+  hold_weight: 0.5
+  hold_pos_weight: 4.0                   # as hqf_v6nf (the hold share of box episodes is unknown until Claude labels them)
+  hold_share: auto
+
+eval:
+  stride: 1
+  batch_size: 256
+  plot_episodes: 12
+  decode: {switch_penalty: 5.0, skip_penalty: 5.0}
+  decode_back_penalty: 320               # as hqf_v6nf; stride-1 units
+
+smoothness:
+  gripper_dims: [6, 13]                  # left_gripper.pos, right_gripper.pos

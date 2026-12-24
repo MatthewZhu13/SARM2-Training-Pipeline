@@ -47,8 +47,13 @@ def stage_groups(cfg: Config) -> torch.Tensor:
 
 
 def state_dim(cfg: Config, cache) -> int:
-    """Robot state size, plus 1 when window.elapsed_time adds seconds-since-start as an input."""
-    return int(cache.state.shape[1]) + int(bool(cfg.window.get("elapsed_time", False)))
+    """Robot state size, plus K * state size when window.motion_hz adds fine joint motion (dataset.py), plus 1 when
+    window.elapsed_time adds seconds-since-start as an input."""
+    from .dataset import motion_lags
+    d = int(cache.state.shape[1])
+    lags = motion_lags(float(cfg.window.get("motion_hz", 0) or 0), float(cfg.window.get("motion_s", 1.0)),
+                       int(cfg.get("fps", 30)))
+    return d + (d * lags[1] if lags else 0) + int(bool(cfg.window.get("elapsed_time", False)))
 
 
 def stage_ce(logits: torch.Tensor, batch: dict, weights: torch.Tensor | None) -> torch.Tensor:

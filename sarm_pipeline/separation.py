@@ -53,9 +53,39 @@ def match_episodes(hq_root: str, full_root: str) -> dict[int, int]:
     return out
 
 
+def select_sessions(cfg: Config, hq_cfg: Config, full) -> dict:
+    """Sessions instead of a matched superset (configs/box_bad_noe.yaml): accepted = the training config's test split,
+    rejected = every episode of separation.rejected_sessions at least rejected_min_length_s long."""
+    names = list(cfg.separation.rejected_sessions)
+    min_s = float(cfg.separation.get("rejected_min_length_s") or 0)
+    eps = full.episodes
+    pool = eps[eps["session"].isin(names)]
+    long_enough = sorted(int(e) for e in pool.index[pool["length"] >= min_s * full.fps])
+    cameras = dict(cfg.dataset.cameras)
+    rejected, bad_span = [], []
+    for e in long_enough:              # some noe-exploring videos are longer than their data (3003, 3004, 3010)
+        try:
+            full.pointer_map([e], cameras)
+            rejected.append(e)
+        except ValueError:
+            bad_span.append(e)
+    accepted = sorted(int(e) for e in json.loads(Path(hq_cfg.split.file).read_text())["test"])
+    if set(accepted) & set(rejected):
+        raise ValueError("accepted and rejected episodes overlap")
+    out = {"accepted": accepted, "rejected": rejected,
+           "_notes": f"accepted = {hq_cfg.split.file} test split; rejected = sessions {names}, {len(rejected)} of "
+                     f"{len(pool)} episodes (>= {min_s:g} s); left out, video span != data length: {bad_span}."}
+    Path(cfg.separation.file).parent.mkdir(parents=True, exist_ok=True)
+    Path(cfg.separation.file).write_text(json.dumps(out, indent=1))
+    print(f"[separation] {len(accepted)} accepted, {len(rejected)} rejected -> {cfg.separation.file}")
+    return out
+
+
 def select(cfg: Config, hq_cfg: Config, n_rejected: int, seed: int) -> dict:
     from .data import fetch_metadata
     full = fetch_metadata(cfg)
+    if cfg.separation.get("rejected_sessions"):
+        return select_sessions(cfg, hq_cfg, full)
     m = match_episodes(hq_cfg.dataset.root, cfg.dataset.root)
     split = json.loads(Path(hq_cfg.split.file).read_text())
     labeled = split["train"] + split["val"] + split["test"]
@@ -98,7 +128,7 @@ def embed(cfg: Config) -> None:
 
 
 def _cache_with_stats(cache_dir: str, ref: Cache) -> Cache:
-    """A cache of unlabeled episodes, normalized with the training cache's state stats."""
+    """A cache of unlabeled episodes, normalized with the training cache's state (and motion) stats."""
     d = Path(cache_dir)
     index = pd.read_parquet(d / "index.parquet")
     episodes = [int(e) for e in index["episode_index"]]
@@ -109,7 +139,8 @@ def _cache_with_stats(cache_dir: str, ref: Cache) -> Cache:
                  dict(zip(episodes, index["row_start"].astype(int))), emb,
                  ((raw - ref.state_mean) / ref.state_std).astype(np.float32),
                  np.full(n, len(ref.stage_names) - 1, dtype=np.int64), np.zeros(n, dtype=np.float32),
-                 ref.stage_names, ref.stage_emb, ref.task_emb, ref.state_mean, ref.state_std, ref.alpha)
+                 ref.stage_names, ref.stage_emb, ref.task_emb, ref.state_mean, ref.state_std, ref.alpha,
+                 motion_scale=ref.motion_scale)
 
 
 def score(cfg: Config, hq_cfg: Config) -> Path:

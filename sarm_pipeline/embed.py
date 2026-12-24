@@ -14,6 +14,7 @@ Cache layout (cache_dir):
   emb_<cam>.npy   (N, 768) float16, one per camera
   segments.json   stage boundaries per episode
   text.pt         SigLIP text embeddings of the stage names, "dummy" and the task
+  text_<x>.pt     the same for another stage list (config stages.text_file, `python -m sarm_pipeline text`)
   meta.json       encoder settings and which video files are done (for resuming)
 """
 from __future__ import annotations
@@ -193,4 +194,32 @@ def build_cache(cfg: Config, ds: V3Dataset, episodes: list[int]) -> Path:
             left = n_rows * len(cameras) - n_done - sum(len(j["rows"]) for j in jobs if j["id"] in done)
             print(f"[embed] {len(meta['done_jobs'])}/{len(jobs)} files, {rate:.0f} frames/s, "
                   f"~{max(left, 0) / max(rate, 1) / 60:.1f} min left", flush=True)
+    return out
+
+
+def write_stage_text(cfg: Config) -> Path:
+    """Stage-name text embeddings for a stage list other than the one the cache was built with (stages.text_file,
+    e.g. configs/hqf_v6.yaml adds a finishing stage). Names already in the cache's text.pt keep their embeddings
+    (and the task / dummy embeddings are copied), so only new names are encoded: the old stages look exactly as in
+    runs on text.pt. Does nothing when the file is already there with the same names."""
+    d = Path(cfg.cache_dir)
+    name = cfg.stages.get("text_file", "text.pt")
+    out = d / name
+    names = list(cfg.stages.names) + [DUMMY]
+    if out.exists() and torch.load(out)["stage_names"] == names:
+        print(f"[text] {out} up to date")
+        return out
+    if name == "text.pt":
+        raise ValueError("text.pt is written by `embed`; give the new stage list its own stages.text_file")
+    base = torch.load(d / "text.pt")
+    if base["task"] != cfg.dataset.task:
+        raise ValueError(f"task {cfg.dataset.task!r} differs from the cache's {base['task']!r}")
+    have = dict(zip(base["stage_names"], base["stage_emb"]))
+    new = [n for n in names if n not in have]
+    if new:
+        enc = SiglipEncoder(cfg.encoder.ckpt, pick_device(cfg.train.device))
+        have.update(zip(new, enc.texts(new).cpu()))
+    torch.save({"stage_names": names, "stage_emb": torch.stack([have[n] for n in names]), "task": base["task"],
+                "task_emb": base["task_emb"], "made_by": f"sarm_pipeline text: text.pt + encoded {new}"}, out)
+    print(f"[text] {out}: {len(names)} names, encoded {new}")
     return out

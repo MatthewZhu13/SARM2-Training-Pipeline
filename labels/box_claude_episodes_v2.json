@@ -1,0 +1,17 @@
+{
+ "_notes": "Claude seed labels for mon-tom-mat (box v2), on top of labels/box_claude_episodes.json; 6 from mon train, 2 from mon val; seed 42.",
+ "seed_mon": [
+  2006,
+  2008,
+  2019,
+  2022,
+  2026,
+  2030,
+  2040,
+  2041
+ ],
+ "val": [
+  2019,
+  2026
+ ]
+}

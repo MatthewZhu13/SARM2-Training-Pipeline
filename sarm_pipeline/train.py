@@ -22,7 +22,8 @@ from torch.utils.data import DataLoader
 
 from . import sarm2
 from .config import Config
-from .dataset import Cache, WindowDataset, build_manifest, fixed_anchors, load_cache
+from .dataset import (KINDS, Cache, WindowDataset, build_manifest, fixed_anchors, load_cache, motion_lags,
+                      require_labels)
 from .embed import pick_device
 
 
@@ -47,7 +48,9 @@ def load_split(cfg: Config) -> dict[str, list[int]]:
     return split
 
 
-def setup(cfg: Config) -> tuple[torch.device, dict, Cache]:
+def setup(cfg: Config, write: bool = True) -> tuple[torch.device, dict, Cache]:
+    """Device, split and cache for a run. write=False leaves the run directory untouched (read-only users of a
+    trained run, e.g. scripts/augment_episode.py); the default writes config.json, split.json, label_stats.json."""
     device = pick_device(cfg.train.device)
     if device.type == "cuda":
         torch.cuda.set_per_process_memory_fraction(float(cfg.train.gpu_mem_fraction))
@@ -58,7 +61,11 @@ def setup(cfg: Config) -> tuple[torch.device, dict, Cache]:
         torch.backends.mha.set_fastpath_enabled(False)
     split = load_split(cfg)
     cache = load_cache(cfg.cache_dir, list(cfg.dataset.cameras), list(cfg.stages.names), cfg.labels.progress,
-                       split["train"], segments_override=cfg.labels.get("segments_override"))
+                       split["train"], segments_override=cfg.labels.get("segments_override"),
+                       fixed_shares=cfg.labels.get("fixed_shares"), text_file=cfg.stages.get("text_file", "text.pt"),
+                       motion=cfg_motion(cfg))
+    if not write:
+        return device, split, cache
     out = run_dir(cfg)
     out.mkdir(parents=True, exist_ok=True)
     (out / "config.json").write_text(json.dumps(cfg.to_dict(), indent=1))
@@ -66,7 +73,9 @@ def setup(cfg: Config) -> tuple[torch.device, dict, Cache]:
     (out / "label_stats.json").write_text(json.dumps({
         "progress_mode": cfg.labels.progress, "segments_override": cfg.labels.get("segments_override"),
         "stage_shares": cache.alpha.tolist(),
+        **({"fixed_shares": dict(cfg.labels.fixed_shares)} if cfg.labels.get("fixed_shares") else {}),
         "state_mean": cache.state_mean.tolist(), "state_std": cache.state_std.tolist(),
+        **({"motion_scale": cache.motion_scale.tolist()} if cache.motion_scale is not None else {}),
         "git_commit": _git_commit()}, indent=1))
     return device, split, cache
 
@@ -197,9 +206,29 @@ def _drop_excluded(cfg: Config, episodes: list[int], who: str) -> list[int]:
     return kept
 
 
+def cfg_motion(cfg: Config) -> tuple[int, int] | None:
+    """(step, K) of the fine joint motion input (window.motion_hz / motion_s), None when off."""
+    return motion_lags(float(cfg.window.get("motion_hz", 0) or 0), float(cfg.window.get("motion_s", 1.0)),
+                       int(cfg.get("fps", 30)))
+
+
+def regress_kwargs(cfg: Config) -> dict:
+    """Regression augmentations window.jump_prob / undo_prob (+ jump_s), only the ones that are on (dataset.py)."""
+    w, kw = cfg.window, {}
+    for key in ("jump_prob", "undo_prob"):
+        if float(w.get(key, 0) or 0) > 0:
+            kw[key] = float(w[key])
+    if "jump_prob" in kw:
+        kw["jump_s"] = tuple(float(x) for x in w.get("jump_s", (5.0, 30.0)))
+    return kw
+
+
 def input_kwargs(cfg: Config) -> dict:
     """WindowDataset options that change the model's inputs (must match between training and labeling)."""
-    return {"elapsed_time": bool(cfg.window.get("elapsed_time", False)), "fps": int(cfg.get("fps", 30))}
+    kw = {"elapsed_time": bool(cfg.window.get("elapsed_time", False)), "fps": int(cfg.get("fps", 30))}
+    if cfg_motion(cfg):
+        kw.update(motion_hz=float(cfg.window.motion_hz), motion_s=float(cfg.window.get("motion_s", 1.0)))
+    return kw
 
 
 def class_weights(cfg: Config, cache: Cache, episodes: list[int], device) -> torch.Tensor | None:
@@ -221,6 +250,7 @@ def train_stage(cfg: Config, resume: bool = False) -> dict:
     w = cfg.window
     torch.manual_seed(int(cfg.train.get("seed", cfg.split.seed)))   # train.seed: repeat runs, same split + val set
     stage_eps = _drop_excluded(cfg, split["train"], "stage")
+    require_labels(cache, stage_eps + split["val"], "train-stage")
     train_ds = WindowDataset(cache, stage_eps, "stage", w.n_obs_steps, w.frame_gap,
                              stage_window=cfg.stage_model.window, **input_kwargs(cfg),
                              soft_boundary_s=float(cfg.stage_model.get("soft_boundary_s", 0.0)))
@@ -273,6 +303,8 @@ def _manifest(cfg: Config, ds: WindowDataset, train_eps: list[int]) -> dict:
                 "rewind": [int(w.max_rewind_steps), float(w.rewind_prob)],
                 "stall_prob": float(w.get("stall_prob", 0.0)), "splice_prob": float(w.get("splice_prob", 0.0)),
                 "splice_s": list(w.get("splice_s", (5.0, 30.0)))}
+    # jump / undo only when on, so manifests of runs without them keep their settings (and are reused)
+    settings.update({k: list(v) if k == "jump_s" else v for k, v in regress_kwargs(cfg).items()})
     out = run_dir(cfg) / "reward"
     out.mkdir(parents=True, exist_ok=True)
     path, meta_path = out / "augment_manifest.npz", out / "augment_manifest.json"
@@ -284,8 +316,8 @@ def _manifest(cfg: Config, ds: WindowDataset, train_eps: list[int]) -> dict:
     t0 = time.time()
     m = build_manifest(ds, seed, variants)
     np.savez_compressed(path, **{k: m[k] for k in ("anchor", "frames", "targets", "kind")})
-    names = ["none", "rewind", "stall", "splice"]
-    counts = {names[k]: int((m["kind"] == k).sum()) for k in range(4)}
+    counts = {name: int((m["kind"] == k).sum()) for k, name in enumerate(KINDS)
+              if k < 4 or f"{name}_prob" in settings or (m["kind"] == k).any()}
     digest = hashlib.sha256(m["frames"].tobytes() + m["targets"].tobytes()).hexdigest()
     meta_path.write_text(json.dumps({"settings": settings, "samples": len(m["anchor"]), "counts": counts,
                                      "sha256_frames_targets": digest}, indent=1))
@@ -298,6 +330,7 @@ def train_reward(cfg: Config, resume: bool = False) -> dict:
     w, rm = cfg.window, cfg.reward_model
     torch.manual_seed(int(cfg.train.get("seed", cfg.split.seed)))   # train.seed: repeat runs, same split + val set
     train_eps = _drop_excluded(cfg, split["train"], "reward")
+    require_labels(cache, train_eps + split["val"], "train-reward")
     if rm.get("train_episodes_file"):            # e.g. smooth episodes only (sarm_pipeline/smoothness.py)
         listed = json.loads(Path(rm.train_episodes_file).read_text())
         keep = set(listed["episodes"] if isinstance(listed, dict) else listed)   # labels/smooth_*.json or a list
@@ -307,7 +340,10 @@ def train_reward(cfg: Config, resume: bool = False) -> dict:
                              max_rewind_steps=w.max_rewind_steps, rewind_prob=w.rewind_prob,
                              stall_prob=float(w.get("stall_prob", 0.0)), splice_prob=float(w.get("splice_prob", 0.0)),
                              splice_s=tuple(w.get("splice_s", (5.0, 30.0))), **input_kwargs(cfg),
-                             soft_boundary_s=float(cfg.stage_model.get("soft_boundary_s", 0.0)))
+                             soft_boundary_s=float(cfg.stage_model.get("soft_boundary_s", 0.0)), **regress_kwargs(cfg))
+    if regress_kwargs(cfg):
+        print(f"[reward] regression augmentation: {regress_kwargs(cfg)} (stall {train_ds.stall_prob}, "
+              f"splice {train_ds.splice_prob}; rewind prob {train_ds.rewind_prob} on the rest)")
     if w.get("augment_manifest"):                # fixed, seeded augmented training set (reproducible, inspectable)
         train_ds.use_manifest(_manifest(cfg, train_ds, train_eps))
     val_ds = WindowDataset(cache, split["val"], "reward", w.n_obs_steps, w.frame_gap, **input_kwargs(cfg),

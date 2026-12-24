@@ -1,0 +1,930 @@
+{
+ "_protocol": "Claude API labels (vlm_label label-claude), 1 fps top camera, blind; a stage starts on the first frame a gripper touches the shirt to begin it (prompt v3+), the first stage from frame 0",
+ "_unclear": [],
+ "_notes": {
+  "567": "skips ['Slide t-shirt closer'] (Claude saw no frame of it); kept as is",
+  "615": "skips ['Slide t-shirt closer'] (Claude saw no frame of it); kept as is"
+ },
+ "_task_end": "Last stage ends at the task-done time (done file of the same tag); frames after are outside every stage (progress 1.0).",
+ "_source": {
+  "file": "labels/vlm/claude_v4.json (sha256 5b983b85b24b6051)",
+  "model": "claude-opus-5-5",
+  "prompt_file": "prompts/hqf_folding_claude.yaml",
+  "prompt_sha256": "93ecbe00b915125f561bd176ef406047bef13eabcbc04bbe023e44562dc76f3b",
+  "made_by": "scripts/claude_to_recipe.py"
+ },
+ "562": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   600,
+   870,
+   1290
+  ],
+  [
+   450,
+   600,
+   870,
+   1290,
+   1770
+  ]
+ ],
+ "566": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   510,
+   1020,
+   1320
+  ],
+  [
+   420,
+   510,
+   1020,
+   1320,
+   1710
+  ]
+ ],
+ "567": [
+  [
+   "Do first fold with both arms",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   1020,
+   1350
+  ],
+  [
+   510,
+   1020,
+   1350,
+   1470
+  ]
+ ],
+ "568": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   540,
+   1200,
+   1380
+  ],
+  [
+   390,
+   540,
+   1200,
+   1380,
+   1530
+  ]
+ ],
+ "575": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   540,
+   1020,
+   1170
+  ],
+  [
+   390,
+   540,
+   1020,
+   1170,
+   1350
+  ]
+ ],
+ "576": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   540,
+   840,
+   1020
+  ],
+  [
+   420,
+   540,
+   840,
+   1020,
+   1350
+  ]
+ ],
+ "615": [
+  [
+   "Do first fold with both arms",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   750,
+   900
+  ],
+  [
+   420,
+   750,
+   900,
+   1050
+  ]
+ ],
+ "620": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   480,
+   810,
+   990
+  ],
+  [
+   390,
+   480,
+   810,
+   990,
+   1350
+  ]
+ ],
+ "627": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   330,
+   510,
+   840,
+   990
+  ],
+  [
+   330,
+   510,
+   840,
+   990,
+   1260
+  ]
+ ],
+ "630": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   330,
+   480,
+   810,
+   1020
+  ],
+  [
+   330,
+   480,
+   810,
+   1020,
+   1290
+  ]
+ ],
+ "631": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   540,
+   930,
+   1080
+  ],
+  [
+   390,
+   540,
+   930,
+   1080,
+   1320
+  ]
+ ],
+ "635": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   330,
+   450,
+   810,
+   1170
+  ],
+  [
+   330,
+   450,
+   810,
+   1170,
+   1260
+  ]
+ ],
+ "667": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   360,
+   570,
+   1080,
+   1440
+  ],
+  [
+   360,
+   570,
+   1080,
+   1440,
+   1800
+  ]
+ ],
+ "673": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   540,
+   750,
+   1050,
+   1110
+  ],
+  [
+   540,
+   750,
+   1050,
+   1110,
+   1830
+  ]
+ ],
+ "677": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   300,
+   390,
+   690,
+   840
+  ],
+  [
+   300,
+   390,
+   690,
+   840,
+   1530
+  ]
+ ],
+ "678": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   600,
+   840,
+   990
+  ],
+  [
+   450,
+   600,
+   840,
+   990,
+   1080
+  ]
+ ],
+ "686": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   330,
+   480,
+   900,
+   1080
+  ],
+  [
+   330,
+   480,
+   900,
+   1080,
+   1290
+  ]
+ ],
+ "695": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   360,
+   570,
+   1050,
+   1260
+  ],
+  [
+   360,
+   570,
+   1050,
+   1260,
+   1350
+  ]
+ ],
+ "730": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   300,
+   390,
+   660,
+   810
+  ],
+  [
+   300,
+   390,
+   660,
+   810,
+   870
+  ]
+ ],
+ "750": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   360,
+   480,
+   930,
+   1110
+  ],
+  [
+   360,
+   480,
+   930,
+   1110,
+   1380
+  ]
+ ],
+ "760": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   540,
+   720,
+   1050,
+   1260
+  ],
+  [
+   540,
+   720,
+   1050,
+   1260,
+   1440
+  ]
+ ],
+ "776": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   540,
+   930,
+   1080
+  ],
+  [
+   390,
+   540,
+   930,
+   1080,
+   1470
+  ]
+ ],
+ "794": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   330,
+   480,
+   1020,
+   1170
+  ],
+  [
+   330,
+   480,
+   1020,
+   1170,
+   1410
+  ]
+ ],
+ "795": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   660,
+   1140,
+   1410
+  ],
+  [
+   510,
+   660,
+   1140,
+   1410,
+   2250
+  ]
+ ],
+ "820": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   630,
+   1080,
+   1260
+  ],
+  [
+   420,
+   630,
+   1080,
+   1260,
+   1740
+  ]
+ ],
+ "864": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   510,
+   810,
+   960
+  ],
+  [
+   390,
+   510,
+   810,
+   960,
+   1110
+  ]
+ ],
+ "884": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   540,
+   720,
+   870
+  ],
+  [
+   420,
+   540,
+   720,
+   870,
+   1050
+  ]
+ ],
+ "893": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   270,
+   390,
+   630,
+   750
+  ],
+  [
+   270,
+   390,
+   630,
+   750,
+   840
+  ]
+ ],
+ "896": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   630,
+   900,
+   990
+  ],
+  [
+   450,
+   630,
+   900,
+   990,
+   1170
+  ]
+ ],
+ "900": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   270,
+   390,
+   570,
+   720
+  ],
+  [
+   270,
+   390,
+   570,
+   720,
+   960
+  ]
+ ],
+ "902": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   330,
+   420,
+   660,
+   750
+  ],
+  [
+   330,
+   420,
+   660,
+   750,
+   840
+  ]
+ ],
+ "903": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   450,
+   750,
+   870
+  ],
+  [
+   390,
+   450,
+   750,
+   870,
+   1080
+  ]
+ ],
+ "909": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   270,
+   420,
+   600,
+   750
+  ],
+  [
+   270,
+   420,
+   600,
+   750,
+   810
+  ]
+ ],
+ "912": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   360,
+   570,
+   960,
+   1080
+  ],
+  [
+   360,
+   570,
+   960,
+   1080,
+   1620
+  ]
+ ],
+ "913": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   660,
+   1170,
+   1410
+  ],
+  [
+   420,
+   660,
+   1170,
+   1410,
+   1890
+  ]
+ ],
+ "917": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   690,
+   1110,
+   1260
+  ],
+  [
+   450,
+   690,
+   1110,
+   1260,
+   1620
+  ]
+ ],
+ "941": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   480,
+   570,
+   870,
+   1050
+  ],
+  [
+   480,
+   570,
+   870,
+   1050,
+   1320
+  ]
+ ],
+ "942": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   570,
+   1020,
+   1230
+  ],
+  [
+   420,
+   570,
+   1020,
+   1230,
+   1770
+  ]
+ ],
+ "954": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   720,
+   1350,
+   1590
+  ],
+  [
+   510,
+   720,
+   1350,
+   1590,
+   1830
+  ]
+ ],
+ "965": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   540,
+   960,
+   1140
+  ],
+  [
+   450,
+   540,
+   960,
+   1140,
+   1470
+  ]
+ ]
+}

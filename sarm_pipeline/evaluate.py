@@ -6,7 +6,18 @@ For every (strided) frame of each episode a window is built with no rewind, and 
   progress_pred  reward model using the predicted stage
   progress_oracle reward model given the true stage (ablation: how much error comes from stages)
   p_alone_k, p_ft_k  per-stage probabilities of both stage estimators
-  stage_decoded, stage_alone_decoded  ordered (Viterbi) decoding over the episode, see decode.py
+  stage_decoded, stage_alone_decoded  ordered (Viterbi) decoding over the episode, see decode.py; config
+                 eval.decode_back_penalty (absent / null = forward only; stride-1 units, divided by eval.stride)
+                 lets it step back to an earlier stage; the done / finishing timing metrics below keep their
+                 forward-only definitions and can shift when it is on
+  hold_label     only when the label file has `_hold`: 1 hold (not folding), 0 active, -1 episode not listed
+When the labels have holds, metrics.json's progress block adds rise_in_hold (predicted progress gained per held
+second over the labeled hold intervals; target 0) and at_last_active (median predicted progress at the last active
+frame of the final fold; target ~1).
+With a finishing stage (config stages.finishing, e.g. configs/hqf_v6.yaml), metrics.json adds `finishing`: predicted
+progress at the last lay-over (last labeled final-fold frame; label ~0.97 with labels.fixed_shares) and the timing of
+the predicted finishing start (first frame the decoded stage is finishing or done, after the first decoded stage) vs
+the labeled last lay-over (end of the labeled final fold).
 Outputs in <run>/eval_<split>/: predictions.parquet, metrics.json, plots/.
 """
 from __future__ import annotations
@@ -21,7 +32,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from . import sarm2
-from .decode import ordered_viterbi
+from .decode import back_penalty_per_frame, ordered_viterbi
 from .config import Config
 from .dataset import WindowDataset
 from .train import input_kwargs, load_stage_model, run_dir, setup, to_device
@@ -33,11 +44,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 @torch.no_grad()
 def predict(cfg: Config, split_name: str = "test") -> tuple[pd.DataFrame, dict, Path]:
     device, split, cache = setup(cfg)
+    from .dataset import require_labels
+    require_labels(cache, split["train"] + split[split_name], f"eval {split_name}")   # train: the stage shares
     out_dir = run_dir(cfg) / f"eval_{split_name}"
     (out_dir / "plots").mkdir(parents=True, exist_ok=True)
     preds = frame_predictions(cfg, cache, split[split_name], load_models(cfg, cache, device), device)
     preds.to_parquet(out_dir / "predictions.parquet")
-    metrics = compute_metrics(preds, cache.stage_names, fps=30, stride=int(cfg.eval.stride))
+    metrics = compute_metrics(preds, cache.stage_names, fps=30, stride=int(cfg.eval.stride),
+                              finishing=cfg.stages.get("finishing"), hold_stages=cfg.stages.get("hold_stages"))
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=1))
     plot(preds, cache.stage_names, out_dir / "plots", int(cfg.eval.plot_episodes), metrics)
     return preds, metrics, out_dir
@@ -90,14 +104,21 @@ def frame_predictions(cfg: Config, cache, episodes: list[int], models: dict, dev
                 "progress_oracle": sarm2.progress_at_anchor(oracle, w.n_obs_steps).cpu().numpy(),
                 **{f"p_alone_{k}": alone_probs[:, k] for k in range(alone_probs.shape[1])},
                 **{f"p_ft_{k}": ft_probs[:, k] for k in range(ft_probs.shape[1])},
+                **({"hold_label": cache.hold[rows]} if cache.hold is not None else {}),
             }))
-    return add_decoded(pd.concat(records, ignore_index=True), cfg.eval.get("decode", {}))
+    return add_decoded(pd.concat(records, ignore_index=True), cfg.eval.get("decode", {}),
+                       cfg.eval.get("decode_back_penalty"), stride=int(cfg.eval.stride))
 
 
-def add_decoded(preds: pd.DataFrame, decode: dict) -> pd.DataFrame:
-    """Ordered decoding per episode for both stage estimators (columns stage_decoded, stage_alone_decoded)."""
+def add_decoded(preds: pd.DataFrame, decode: dict, back_penalty: float | None = None, stride: int = 1) -> pd.DataFrame:
+    """Ordered decoding per episode for both stage estimators (columns stage_decoded, stage_alone_decoded).
+    back_penalty: eval.decode_back_penalty in stride-1 (30 fps) units, None = forward only (as before); divided by
+    `stride` (the frames between predictions of this call) to give ordered_viterbi's per-decoded-frame cost."""
     preds = preds.sort_values(["episode_index", "frame_index"]).reset_index(drop=True)
     kw = {"switch_penalty": float(decode.get("switch_penalty", 5.0)), "skip_penalty": float(decode.get("skip_penalty", 5.0))}
+    per_frame = back_penalty_per_frame(back_penalty, stride)
+    if per_frame is not None:
+        kw["back_penalty"] = per_frame
     for src, dst in (("p_ft_", "stage_decoded"), ("p_alone_", "stage_alone_decoded")):
         cols = sorted((c for c in preds if c.startswith(src)), key=lambda c: int(c[len(src):]))
         out = np.empty(len(preds), dtype=np.int64)
@@ -118,6 +139,13 @@ def _boundary_distance(preds: pd.DataFrame) -> np.ndarray:
     return dist
 
 
+def _before_start(preds: pd.DataFrame, dummy: int) -> np.ndarray:
+    """Frames labeled dummy before their episode's first labeled stage frame (Not started)."""
+    first = preds.loc[preds["stage_label"] != dummy].groupby("episode_index")["frame_index"].min()
+    lim = preds["episode_index"].map(first)
+    return ((preds["stage_label"] == dummy) & lim.notna() & (preds["frame_index"] < lim)).to_numpy()
+
+
 def _stage_metrics(pred: np.ndarray, label: np.ndarray, n: int, near_boundary: np.ndarray) -> dict:
     conf = np.zeros((n, n), dtype=int)
     np.add.at(conf, (label, pred), 1)
@@ -130,7 +158,20 @@ def _stage_metrics(pred: np.ndarray, label: np.ndarray, n: int, near_boundary: n
             "recall": recall, "precision": precision, "confusion": conf.tolist()}
 
 
-def compute_metrics(preds: pd.DataFrame, stage_names: list[str], fps: int, stride: int) -> dict:
+def final_fold_index(stage_names: list[str], hold_stages: list[str] | None = None) -> int:
+    """Index of the final fold: the last fold stage (hold.fold_stage_names) among the stages (stage_names may end
+    with "dummy"); the last stage when no name says fold. 4 for the 5-stage list. With config stages.hold_stages
+    (another task, configs/box_v1.yaml) the last of those instead (hold.hold_stage_names)."""
+    from .hold import hold_stage_names
+    real = [n for n in stage_names if n != "dummy"]
+    folds = hold_stage_names(real, hold_stages)
+    return real.index(folds[-1]) if folds else len(real) - 1
+
+
+def compute_metrics(preds: pd.DataFrame, stage_names: list[str], fps: int, stride: int,
+                    finishing: str | None = None, hold_stages: list[str] | None = None) -> dict:
+    """stage_names: the cache's, ending with "dummy". finishing: name of the finishing stage (stages.finishing).
+    hold_stages: config stages.hold_stages (None = the fold stages; final_fold_index)."""
     n = len(stage_names)
     m = {
         "n_episodes": int(preds["episode_index"].nunique()),
@@ -149,6 +190,16 @@ def compute_metrics(preds: pd.DataFrame, stage_names: list[str], fps: int, strid
         "mae_oracle_stage": float((preds["progress_oracle"] - preds["progress_label"]).abs().mean()),
         "spearman": float(preds["progress_pred"].rank().corr(preds["progress_label"].rank())),
     }
+    pre = _before_start(preds, n - 1)
+    if pre.any():           # Not-started frames (labels made with claude_to_recipe.py --not-started); label progress 0
+        m["progress"]["before_start"] = {"frames": int(pre.sum()),
+                                         "mean_pred": float(preds["progress_pred"][pre].mean()),
+                                         "mae": float(err[pre].abs().mean())}
+
+    if "hold_label" in preds and (preds["hold_label"] >= 0).any():
+        m["progress"].update(hold_metrics(preds, final_fold_index(stage_names, hold_stages), fps))
+    if finishing is not None and finishing in stage_names:
+        m["finishing"] = finishing_metrics(preds, final_fold_index(stage_names, hold_stages), n - 1, fps)
 
     # Monotonicity on good demos: compare predictions 1 s apart.
     hop = max(1, fps // stride)
@@ -171,6 +222,64 @@ def compute_metrics(preds: pd.DataFrame, stage_names: list[str], fps: int, strid
     m["stage_boundary_error_s"] = {"median": float(np.median(boundary_err)) if boundary_err else None,
                                    "mean": float(np.mean(boundary_err)) if boundary_err else None}
     return m
+
+
+def hold_metrics(preds: pd.DataFrame, final_stage: int, fps: int) -> dict:
+    """Progress during labeled holds (hold_label 1, inside fold stages), episodes with hold labels only.
+    rise_in_hold: sum over hold intervals of (predicted progress at the interval's last frame - at its first) / held
+    seconds; target 0 (flat). at_last_active: median over episodes of the predicted progress at the last active
+    (hold_label 0) frame of the final fold (`final_stage`); the label there is just below 1 (it reaches 1 right after)."""
+    rise, secs, last, last_label = 0.0, 0.0, [], []
+    n_int = 0
+    for _, ep in preds[preds["hold_label"] >= 0].groupby("episode_index"):
+        ep = ep.sort_values("frame_index")
+        f, h, p = ep["frame_index"].to_numpy(), ep["hold_label"].to_numpy(), ep["progress_pred"].to_numpy()
+        cut = np.flatnonzero(np.diff(h)) + 1
+        for a, b in zip(np.r_[0, cut], np.r_[cut, len(h)]):
+            if h[a] == 1 and b - a > 1:
+                rise += float(p[b - 1] - p[a])
+                secs += (f[b - 1] - f[a]) / fps
+                n_int += 1
+        act = np.flatnonzero((ep["stage_label"].to_numpy() == final_stage) & (h == 0))
+        if len(act):
+            last.append(float(p[act[-1]]))
+            last_label.append(float(ep["progress_label"].to_numpy()[act[-1]]))
+    return {"rise_in_hold": rise / secs if secs else None, "hold_intervals": n_int, "hold_seconds": secs,
+            "at_last_active": float(np.median(last)) if last else None,
+            "at_last_active_label": float(np.median(last_label)) if last_label else None}
+
+
+def finishing_metrics(preds: pd.DataFrame, final_stage: int, dummy: int, fps: int, late_s: float = 2.0) -> dict:
+    """Last lay-over (end of the labeled final fold = start of finishing, or done when an episode has none):
+    progress_at_last_layover: median predicted progress at the last labeled final-fold frame (label median next to
+    it; ~0.97 with a 0.03 finishing share). finishing_start_error_s: first frame whose decoded stage (stage_decoded) is
+    finishing or done after the episode's first decoded stage, minus the labeled last lay-over (first frame after the
+    labeled final fold); positive = late. Stages after the final fold (finishing) and dummy count as "after"."""
+    at, at_lab, err = [], [], []
+    for _, ep in preds.groupby("episode_index"):
+        ep = ep.sort_values("frame_index")
+        f, lab = ep["frame_index"].to_numpy(), ep["stage_label"].to_numpy()
+        fin = np.flatnonzero(lab == final_stage)
+        if not len(fin):
+            continue
+        at.append(float(ep["progress_pred"].to_numpy()[fin[-1]]))
+        at_lab.append(float(ep["progress_label"].to_numpy()[fin[-1]]))
+        if fin[-1] + 1 >= len(f) or "stage_decoded" not in ep:
+            continue
+        label_t = f[fin[-1] + 1]
+        dec = ep["stage_decoded"].to_numpy()
+        started = np.maximum.accumulate(dec != dummy)
+        after = np.flatnonzero(started & (dec > final_stage))
+        err.append((f[after[0]] - label_t) / fps if len(after) else np.nan)
+    e = np.array(err, dtype=float)
+    ok = e[~np.isnan(e)]
+    return {"episodes": len(at), "progress_at_last_layover": float(np.median(at)) if at else None,
+            "progress_at_last_layover_label": float(np.median(at_lab)) if at_lab else None,
+            "finishing_start_error_s": {
+                "episodes": int(len(ok)), "missing": int(np.isnan(e).sum()),
+                "median_abs": float(np.median(np.abs(ok))) if len(ok) else None,
+                "mean_signed": float(np.mean(ok)) if len(ok) else None,
+                f"late_gt_{late_s:g}s": int(np.sum(ok > late_s)), f"early_gt_{late_s:g}s": int(np.sum(ok < -late_s))}}
 
 
 def plot(preds: pd.DataFrame, stage_names: list[str], out: Path, n_episodes: int, metrics: dict) -> None:

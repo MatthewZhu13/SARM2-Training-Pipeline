@@ -1,18 +1,22 @@
 """Does predicted progress hold at 1.0 after the task is done? (test episodes with labels/done_times.json)
 
-    .venv/bin/python scripts/eval_after_done.py runs/<run>/eval_test/predictions.parquet [...]
+    .venv/bin/python scripts/eval_after_done.py runs/<run>/eval_test/predictions.parquet [...] [--done <done file>]
 
 For frames after the labeled done time: mean progress, mean |1 - progress|, and how much progress still
 rises over that tail (last value - value at done). Ideal: ~1.0, ~0, ~0.
 """
+import argparse
 import json
-import sys
 
 import numpy as np
 import pandas as pd
 
-done = {int(k): v for k, v in json.load(open("labels/done_times.json"))["done_s"].items()}
-for path in sys.argv[1:]:
+ap = argparse.ArgumentParser()
+ap.add_argument("predictions", nargs="+")
+ap.add_argument("--done", default="labels/done_times.json", help="e.g. labels/claude_done_v4.json")
+args = ap.parse_args()
+done = {int(k): v for k, v in json.load(open(args.done))["done_s"].items()}
+for path in args.predictions:
     p = pd.read_parquet(path)
     vals, gaps, rises, before = [], [], [], []
     for ep, d in p.sort_values(["episode_index", "frame_index"]).groupby("episode_index"):

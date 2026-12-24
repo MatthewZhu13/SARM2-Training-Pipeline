@@ -1,0 +1,2641 @@
+{
+ "_meta": {
+  "method": "Claude API: one request per episode, one stage name per frame, ordered decoding",
+  "stages": [
+   "Not started",
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt",
+   "Done"
+  ],
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "sdk": "anthropic 2.24.0",
+  "prompt_file": "prompts/hqf_folding_claude.yaml",
+  "prompt_sha256": "7019c33f9d6932dd5e90efafbee434f757c96495556b7e371b943058b00f4097",
+  "step_s": 1.0,
+  "size": 640,
+  "camera": "observation.images.base",
+  "jpeg_quality": 85,
+  "max_tokens": 64000,
+  "fallbacks": "default",
+  "max_images_per_request": 600,
+  "chunk_frames": 250,
+  "chunking": "interleaved (chunk j = frames j, j+k, ...)",
+  "decode": {
+   "chosen_prob": 0.9,
+   "switch_penalty": 1.0,
+   "skip_penalty": 1.0
+  },
+  "max_usd": 16.0,
+  "created": "2026-12-22 20:45",
+  "spent_usd": 12.526,
+  "runs": [
+   {
+    "started": "2026-12-22 20:45",
+    "spent_usd": 8.956
+   },
+   {
+    "started": "2026-12-22 21:10",
+    "spent_usd": 3.57
+   }
+  ]
+ },
+ "_status": {
+  "537": "ok",
+  "538": "ok",
+  "540": "ok",
+  "542": "ok",
+  "545": "ok",
+  "546": "ok",
+  "547": "ok",
+  "549": "ok",
+  "550": "ok",
+  "551": "ok",
+  "552": "ok",
+  "559": "ok",
+  "560": "ok",
+  "561": "ok",
+  "569": "ok",
+  "573": "ok",
+  "580": "ok",
+  "589": "ok",
+  "590": "ok",
+  "591": "ok",
+  "592": "ok",
+  "593": "ok",
+  "594": "ok",
+  "595": "ok",
+  "597": "ok",
+  "640": "ok",
+  "643": "ok",
+  "644": "ok",
+  "648": "ok",
+  "651": "ok",
+  "652": "ok",
+  "653": "ok",
+  "658": "ok",
+  "669": "ok",
+  "713": "ok",
+  "717": "ok",
+  "746": "ok",
+  "748": "ok",
+  "752": "ok",
+  "755": "ok",
+  "762": "ok",
+  "797": "ok",
+  "804": "ok",
+  "806": "ok",
+  "814": "ok",
+  "816": "ok",
+  "819": "ok",
+  "821": "ok",
+  "824": "ok",
+  "830": "ok",
+  "848": "ok",
+  "874": "ok",
+  "927": "ok",
+  "934": "ok",
+  "943": "not_run_budget",
+  "944": "not_run_budget",
+  "957": "not_run_budget",
+  "973": "not_run_budget",
+  "977": "not_run_budget",
+  "981": "not_run_budget"
+ },
+ "_times": {
+  "537": {
+   "start_s": 11.0,
+   "stage_starts_s": [
+    11.0,
+    22.0,
+    27.0,
+    45.0,
+    54.0
+   ],
+   "done_s": 60.0,
+   "length": 2282
+  },
+  "538": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    16.0,
+    22.0,
+    42.0,
+    48.0
+   ],
+   "done_s": 66.0,
+   "length": 2122
+  },
+  "540": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    23.0,
+    45.0,
+    53.0
+   ],
+   "done_s": 58.0,
+   "length": 2151
+  },
+  "542": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    17.0,
+    23.0,
+    40.0,
+    49.0
+   ],
+   "done_s": 65.0,
+   "length": 2127
+  },
+  "545": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    13.0,
+    18.0,
+    35.0,
+    42.0
+   ],
+   "done_s": 58.0,
+   "length": 2086
+  },
+  "546": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    21.0,
+    30.0,
+    47.0,
+    54.0
+   ],
+   "done_s": 56.0,
+   "length": 2235
+  },
+  "547": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    14.0,
+    30.0,
+    60.0,
+    66.0
+   ],
+   "done_s": 69.0,
+   "length": 2460
+  },
+  "549": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    16.0,
+    23.0,
+    56.0,
+    63.0
+   ],
+   "done_s": 72.0,
+   "length": 2528
+  },
+  "550": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    null,
+    20.0,
+    41.0,
+    52.0
+   ],
+   "done_s": 61.0,
+   "length": 2030
+  },
+  "551": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    18.0,
+    24.0,
+    46.0,
+    54.0
+   ],
+   "done_s": 65.0,
+   "length": 2418
+  },
+  "552": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    13.0,
+    19.0,
+    35.0,
+    46.0
+   ],
+   "done_s": 50.0,
+   "length": 2027
+  },
+  "559": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    19.0,
+    24.0,
+    39.0,
+    49.0
+   ],
+   "done_s": 69.0,
+   "length": 2178
+  },
+  "560": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    28.0,
+    35.0,
+    47.0,
+    59.0
+   ],
+   "done_s": 64.0,
+   "length": 2433
+  },
+  "561": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    17.0,
+    25.0,
+    40.0,
+    57.0
+   ],
+   "done_s": 69.0,
+   "length": 2182
+  },
+  "569": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    24.0,
+    31.0,
+    44.0,
+    55.0
+   ],
+   "done_s": 78.0,
+   "length": 2474
+  },
+  "573": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    18.0,
+    23.0,
+    33.0,
+    51.0
+   ],
+   "done_s": 57.0,
+   "length": 1980
+  },
+  "580": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    25.0,
+    33.0,
+    51.0,
+    61.0
+   ],
+   "done_s": 67.0,
+   "length": 2085
+  },
+  "589": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    21.0,
+    40.0,
+    62.0,
+    68.0
+   ],
+   "done_s": 78.0,
+   "length": 2478
+  },
+  "590": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    28.0,
+    35.0,
+    61.0,
+    66.0
+   ],
+   "done_s": 80.0,
+   "length": 2617
+  },
+  "591": {
+   "start_s": 11.0,
+   "stage_starts_s": [
+    11.0,
+    null,
+    33.0,
+    50.0,
+    53.0
+   ],
+   "done_s": 64.0,
+   "length": 2025
+  },
+  "592": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    19.0,
+    23.0,
+    38.0,
+    56.0
+   ],
+   "done_s": 61.0,
+   "length": 2104
+  },
+  "593": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    20.0,
+    22.0,
+    31.0,
+    49.0
+   ],
+   "done_s": 58.0,
+   "length": 1973
+  },
+  "594": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    null,
+    19.0,
+    39.0,
+    50.0
+   ],
+   "done_s": 58.0,
+   "length": 2052
+  },
+  "595": {
+   "start_s": 12.0,
+   "stage_starts_s": [
+    12.0,
+    43.0,
+    47.0,
+    59.0,
+    70.0
+   ],
+   "done_s": 78.0,
+   "length": 2703
+  },
+  "597": {
+   "start_s": 12.0,
+   "stage_starts_s": [
+    12.0,
+    39.0,
+    45.0,
+    58.0,
+    67.0
+   ],
+   "done_s": 77.0,
+   "length": 2889
+  },
+  "640": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    17.0,
+    24.0,
+    39.0,
+    54.0
+   ],
+   "done_s": 64.0,
+   "length": 2790
+  },
+  "643": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    20.0,
+    26.0,
+    48.0,
+    53.0
+   ],
+   "done_s": 58.0,
+   "length": 2036
+  },
+  "644": {
+   "start_s": 11.0,
+   "stage_starts_s": [
+    11.0,
+    24.0,
+    36.0,
+    54.0,
+    58.0
+   ],
+   "done_s": 74.0,
+   "length": 2382
+  },
+  "648": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    16.0,
+    22.0,
+    41.0,
+    53.0
+   ],
+   "done_s": 64.0,
+   "length": 2050
+  },
+  "651": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    16.0,
+    33.0,
+    45.0,
+    50.0
+   ],
+   "done_s": 60.0,
+   "length": 2026
+  },
+  "652": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    17.0,
+    23.0,
+    42.0,
+    48.0
+   ],
+   "done_s": 62.0,
+   "length": 2110
+  },
+  "653": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    25.0,
+    30.0,
+    51.0,
+    55.0
+   ],
+   "done_s": 62.0,
+   "length": 1986
+  },
+  "658": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    13.0,
+    20.0,
+    49.0,
+    53.0
+   ],
+   "done_s": 64.0,
+   "length": 2093
+  },
+  "669": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    14.0,
+    20.0,
+    31.0,
+    40.0
+   ],
+   "done_s": 61.0,
+   "length": 1960
+  },
+  "713": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    15.0,
+    20.0,
+    41.0,
+    47.0
+   ],
+   "done_s": 64.0,
+   "length": 2166
+  },
+  "717": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    19.0,
+    24.0,
+    40.0,
+    48.0
+   ],
+   "done_s": 56.0,
+   "length": 2264
+  },
+  "746": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    14.0,
+    21.0,
+    35.0,
+    43.0
+   ],
+   "done_s": 46.0,
+   "length": 2140
+  },
+  "748": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    17.0,
+    26.0,
+    48.0,
+    54.0
+   ],
+   "done_s": 64.0,
+   "length": 2045
+  },
+  "752": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    12.0,
+    22.0,
+    41.0,
+    50.0
+   ],
+   "done_s": 57.0,
+   "length": 1960
+  },
+  "755": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    14.0,
+    21.0,
+    45.0,
+    59.0
+   ],
+   "done_s": 63.0,
+   "length": 2204
+  },
+  "762": {
+   "start_s": 32.0,
+   "stage_starts_s": [
+    32.0,
+    47.0,
+    51.0,
+    64.0,
+    75.0
+   ],
+   "done_s": 85.0,
+   "length": 2662
+  },
+  "797": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    16.0,
+    19.0,
+    32.0,
+    50.0
+   ],
+   "done_s": 58.0,
+   "length": 2090
+  },
+  "804": {
+   "start_s": 12.0,
+   "stage_starts_s": [
+    12.0,
+    37.0,
+    44.0,
+    56.0,
+    61.0
+   ],
+   "done_s": 66.0,
+   "length": 2102
+  },
+  "806": {
+   "start_s": 9.0,
+   "stage_starts_s": [
+    9.0,
+    null,
+    29.0,
+    32.0,
+    51.0
+   ],
+   "done_s": 65.0,
+   "length": 2147
+  },
+  "814": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    18.0,
+    26.0,
+    38.0,
+    49.0
+   ],
+   "done_s": 59.0,
+   "length": 1941
+  },
+  "816": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    24.0,
+    31.0,
+    40.0,
+    49.0
+   ],
+   "done_s": 58.0,
+   "length": 1948
+  },
+  "819": {
+   "start_s": 6.0,
+   "stage_starts_s": [
+    6.0,
+    14.0,
+    19.0,
+    37.0,
+    47.0
+   ],
+   "done_s": 63.0,
+   "length": 1962
+  },
+  "821": {
+   "start_s": 7.0,
+   "stage_starts_s": [
+    7.0,
+    14.0,
+    24.0,
+    41.0,
+    49.0
+   ],
+   "done_s": 65.0,
+   "length": 2046
+  },
+  "824": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    23.0,
+    30.0,
+    42.0,
+    48.0
+   ],
+   "done_s": 63.0,
+   "length": 2216
+  },
+  "830": {
+   "start_s": 4.0,
+   "stage_starts_s": [
+    4.0,
+    16.0,
+    25.0,
+    41.0,
+    48.0
+   ],
+   "done_s": 62.0,
+   "length": 2001
+  },
+  "848": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    24.0,
+    29.0,
+    46.0,
+    53.0
+   ],
+   "done_s": 66.0,
+   "length": 2187
+  },
+  "874": {
+   "start_s": 8.0,
+   "stage_starts_s": [
+    8.0,
+    23.0,
+    28.0,
+    42.0,
+    53.0
+   ],
+   "done_s": 61.0,
+   "length": 1975
+  },
+  "927": {
+   "start_s": 5.0,
+   "stage_starts_s": [
+    5.0,
+    15.0,
+    21.0,
+    40.0,
+    48.0
+   ],
+   "done_s": 61.0,
+   "length": 2204
+  },
+  "934": {
+   "start_s": 10.0,
+   "stage_starts_s": [
+    10.0,
+    15.0,
+    26.0,
+    38.0,
+    43.0
+   ],
+   "done_s": 65.0,
+   "length": 2068
+  }
+ },
+ "_usage": {
+  "537": {
+   "input_tokens": 32613,
+   "output_tokens": 4904,
+   "cache_creation_input_tokens": 1934,
+   "cache_read_input_tokens": 0,
+   "cost_usd": 0.2382,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "538": {
+   "input_tokens": 30081,
+   "output_tokens": 4045,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20161,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "540": {
+   "input_tokens": 30503,
+   "output_tokens": 4944,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.22128,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "542": {
+   "input_tokens": 30081,
+   "output_tokens": 4318,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20707,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "545": {
+   "input_tokens": 29659,
+   "output_tokens": 4145,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20192,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "546": {
+   "input_tokens": 31769,
+   "output_tokens": 4859,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.22464,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "547": {
+   "input_tokens": 34723,
+   "output_tokens": 4456,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.2284,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "549": {
+   "input_tokens": 35989,
+   "output_tokens": 4811,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.24056,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "550": {
+   "input_tokens": 28815,
+   "output_tokens": 4118,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.19801,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "551": {
+   "input_tokens": 34301,
+   "output_tokens": 4173,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.22105,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "552": {
+   "input_tokens": 28815,
+   "output_tokens": 3557,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.18679,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "559": {
+   "input_tokens": 30925,
+   "output_tokens": 5117,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.22643,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "560": {
+   "input_tokens": 34723,
+   "output_tokens": 4847,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.23622,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "561": {
+   "input_tokens": 30925,
+   "output_tokens": 4627,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21663,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "569": {
+   "input_tokens": 35145,
+   "output_tokens": 4984,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.24065,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "573": {
+   "input_tokens": 27971,
+   "output_tokens": 3571,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.18369,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "580": {
+   "input_tokens": 29659,
+   "output_tokens": 4117,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20136,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "589": {
+   "input_tokens": 35145,
+   "output_tokens": 4378,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.22853,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "590": {
+   "input_tokens": 37255,
+   "output_tokens": 4709,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.24359,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "591": {
+   "input_tokens": 28815,
+   "output_tokens": 4251,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20067,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "592": {
+   "input_tokens": 30081,
+   "output_tokens": 4944,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21959,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "593": {
+   "input_tokens": 27971,
+   "output_tokens": 4407,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20041,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "594": {
+   "input_tokens": 29237,
+   "output_tokens": 4956,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21645,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "595": {
+   "input_tokens": 79708,
+   "output_tokens": 6382,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 3868,
+   "cost_usd": 0.44725,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "597": {
+   "input_tokens": 41053,
+   "output_tokens": 4743,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.25946,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "640": {
+   "input_tokens": 80608,
+   "output_tokens": 5492,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 3868,
+   "cost_usd": 0.43305,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "643": {
+   "input_tokens": 28815,
+   "output_tokens": 4341,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20247,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "644": {
+   "input_tokens": 33879,
+   "output_tokens": 5755,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.251,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "648": {
+   "input_tokens": 29237,
+   "output_tokens": 4215,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20163,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "651": {
+   "input_tokens": 28815,
+   "output_tokens": 4088,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.19741,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "652": {
+   "input_tokens": 30081,
+   "output_tokens": 4056,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20183,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "653": {
+   "input_tokens": 28393,
+   "output_tokens": 4583,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20562,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "658": {
+   "input_tokens": 61673,
+   "output_tokens": 5361,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 3868,
+   "cost_usd": 0.35469,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "669": {
+   "input_tokens": 27971,
+   "output_tokens": 4407,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20041,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "713": {
+   "input_tokens": 30925,
+   "output_tokens": 4234,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20877,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "717": {
+   "input_tokens": 32191,
+   "output_tokens": 4063,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21041,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "746": {
+   "input_tokens": 30503,
+   "output_tokens": 4466,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21172,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "748": {
+   "input_tokens": 29237,
+   "output_tokens": 4094,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.19921,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "752": {
+   "input_tokens": 27971,
+   "output_tokens": 3752,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.18731,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "755": {
+   "input_tokens": 31347,
+   "output_tokens": 5013,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.22603,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "762": {
+   "input_tokens": 37677,
+   "output_tokens": 4858,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.24825,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "797": {
+   "input_tokens": 29659,
+   "output_tokens": 4638,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21178,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "804": {
+   "input_tokens": 30081,
+   "output_tokens": 3982,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20035,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "806": {
+   "input_tokens": 30503,
+   "output_tokens": 5530,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.233,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "814": {
+   "input_tokens": 27549,
+   "output_tokens": 4036,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.1913,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "816": {
+   "input_tokens": 27549,
+   "output_tokens": 4849,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.20756,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "819": {
+   "input_tokens": 27971,
+   "output_tokens": 4218,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.19663,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "821": {
+   "input_tokens": 60071,
+   "output_tokens": 4568,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 3868,
+   "cost_usd": 0.33242,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "824": {
+   "input_tokens": 31347,
+   "output_tokens": 4458,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21493,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "830": {
+   "input_tokens": 28393,
+   "output_tokens": 4271,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.19938,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "848": {
+   "input_tokens": 63509,
+   "output_tokens": 4745,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 3868,
+   "cost_usd": 0.34971,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "874": {
+   "input_tokens": 58023,
+   "output_tokens": 5103,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 3868,
+   "cost_usd": 0.33493,
+   "calls": 2,
+   "nudges": 1,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "927": {
+   "input_tokens": 31347,
+   "output_tokens": 4272,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21121,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  },
+  "934": {
+   "input_tokens": 29237,
+   "output_tokens": 4757,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1934,
+   "cost_usd": 0.21247,
+   "calls": 1,
+   "nudges": 0,
+   "retries": 0,
+   "answered_by_model": "claude-opus-5-5",
+   "backward_labels": 0
+  }
+ },
+ "_errors": {
+  "943": "next call could cost $3.58; only $3.47 left under --max-usd"
+ },
+ "589": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   630,
+   1200,
+   1860,
+   2040
+  ],
+  [
+   630,
+   1200,
+   1860,
+   2040,
+   2340
+  ]
+ ],
+ "537": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   660,
+   810,
+   1350,
+   1620
+  ],
+  [
+   660,
+   810,
+   1350,
+   1620,
+   1800
+  ]
+ ],
+ "595": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   1290,
+   1410,
+   1770,
+   2100
+  ],
+  [
+   1290,
+   1410,
+   1770,
+   2100,
+   2340
+  ]
+ ],
+ "590": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   840,
+   1050,
+   1830,
+   1980
+  ],
+  [
+   840,
+   1050,
+   1830,
+   1980,
+   2400
+  ]
+ ],
+ "658": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   600,
+   1470,
+   1590
+  ],
+  [
+   390,
+   600,
+   1470,
+   1590,
+   1920
+  ]
+ ],
+ "652": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   690,
+   1260,
+   1440
+  ],
+  [
+   510,
+   690,
+   1260,
+   1440,
+   1860
+  ]
+ ],
+ "648": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   480,
+   660,
+   1230,
+   1590
+  ],
+  [
+   480,
+   660,
+   1230,
+   1590,
+   1920
+  ]
+ ],
+ "540": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   690,
+   1350,
+   1590
+  ],
+  [
+   510,
+   690,
+   1350,
+   1590,
+   1740
+  ]
+ ],
+ "713": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   600,
+   1230,
+   1410
+  ],
+  [
+   450,
+   600,
+   1230,
+   1410,
+   1920
+  ]
+ ],
+ "717": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   570,
+   720,
+   1200,
+   1440
+  ],
+  [
+   570,
+   720,
+   1200,
+   1440,
+   1680
+  ]
+ ],
+ "538": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   480,
+   660,
+   1260,
+   1440
+  ],
+  [
+   480,
+   660,
+   1260,
+   1440,
+   1980
+  ]
+ ],
+ "644": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   720,
+   1080,
+   1620,
+   1740
+  ],
+  [
+   720,
+   1080,
+   1620,
+   1740,
+   2220
+  ]
+ ],
+ "643": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   600,
+   780,
+   1440,
+   1590
+  ],
+  [
+   600,
+   780,
+   1440,
+   1590,
+   1740
+  ]
+ ],
+ "580": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   750,
+   990,
+   1530,
+   1830
+  ],
+  [
+   750,
+   990,
+   1530,
+   1830,
+   2010
+  ]
+ ],
+ "547": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   900,
+   1800,
+   1980
+  ],
+  [
+   420,
+   900,
+   1800,
+   1980,
+   2070
+  ]
+ ],
+ "748": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   780,
+   1440,
+   1620
+  ],
+  [
+   510,
+   780,
+   1440,
+   1620,
+   1920
+  ]
+ ],
+ "545": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   540,
+   1050,
+   1260
+  ],
+  [
+   390,
+   540,
+   1050,
+   1260,
+   1740
+  ]
+ ],
+ "549": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   480,
+   690,
+   1680,
+   1890
+  ],
+  [
+   480,
+   690,
+   1680,
+   1890,
+   2160
+  ]
+ ],
+ "597": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   1170,
+   1350,
+   1740,
+   2010
+  ],
+  [
+   1170,
+   1350,
+   1740,
+   2010,
+   2310
+  ]
+ ],
+ "591": [
+  [
+   "Do first fold with both arms",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   990,
+   1500,
+   1590
+  ],
+  [
+   990,
+   1500,
+   1590,
+   1920
+  ]
+ ],
+ "669": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   600,
+   930,
+   1200
+  ],
+  [
+   420,
+   600,
+   930,
+   1200,
+   1830
+  ]
+ ],
+ "550": [
+  [
+   "Do first fold with both arms",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   600,
+   1230,
+   1560
+  ],
+  [
+   600,
+   1230,
+   1560,
+   1830
+  ]
+ ],
+ "559": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   570,
+   720,
+   1170,
+   1470
+  ],
+  [
+   570,
+   720,
+   1170,
+   1470,
+   2070
+  ]
+ ],
+ "651": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   480,
+   990,
+   1350,
+   1500
+  ],
+  [
+   480,
+   990,
+   1350,
+   1500,
+   1800
+  ]
+ ],
+ "552": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   390,
+   570,
+   1050,
+   1380
+  ],
+  [
+   390,
+   570,
+   1050,
+   1380,
+   1500
+  ]
+ ],
+ "594": [
+  [
+   "Do first fold with both arms",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   570,
+   1170,
+   1500
+  ],
+  [
+   570,
+   1170,
+   1500,
+   1740
+  ]
+ ],
+ "551": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   540,
+   720,
+   1380,
+   1620
+  ],
+  [
+   540,
+   720,
+   1380,
+   1620,
+   1950
+  ]
+ ],
+ "592": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   570,
+   690,
+   1140,
+   1680
+  ],
+  [
+   570,
+   690,
+   1140,
+   1680,
+   1830
+  ]
+ ],
+ "746": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   630,
+   1050,
+   1290
+  ],
+  [
+   420,
+   630,
+   1050,
+   1290,
+   1380
+  ]
+ ],
+ "561": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   750,
+   1200,
+   1710
+  ],
+  [
+   510,
+   750,
+   1200,
+   1710,
+   2070
+  ]
+ ],
+ "653": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   750,
+   900,
+   1530,
+   1650
+  ],
+  [
+   750,
+   900,
+   1530,
+   1650,
+   1860
+  ]
+ ],
+ "640": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   720,
+   1170,
+   1620
+  ],
+  [
+   510,
+   720,
+   1170,
+   1620,
+   1920
+  ]
+ ],
+ "542": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   510,
+   690,
+   1200,
+   1470
+  ],
+  [
+   510,
+   690,
+   1200,
+   1470,
+   1950
+  ]
+ ],
+ "593": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   600,
+   660,
+   930,
+   1470
+  ],
+  [
+   600,
+   660,
+   930,
+   1470,
+   1740
+  ]
+ ],
+ "560": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   840,
+   1050,
+   1410,
+   1770
+  ],
+  [
+   840,
+   1050,
+   1410,
+   1770,
+   1920
+  ]
+ ],
+ "569": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   720,
+   930,
+   1320,
+   1650
+  ],
+  [
+   720,
+   930,
+   1320,
+   1650,
+   2340
+  ]
+ ],
+ "573": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   540,
+   690,
+   990,
+   1530
+  ],
+  [
+   540,
+   690,
+   990,
+   1530,
+   1710
+  ]
+ ],
+ "752": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   360,
+   660,
+   1230,
+   1500
+  ],
+  [
+   360,
+   660,
+   1230,
+   1500,
+   1710
+  ]
+ ],
+ "546": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   630,
+   900,
+   1410,
+   1620
+  ],
+  [
+   630,
+   900,
+   1410,
+   1620,
+   1680
+  ]
+ ],
+ "755": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   630,
+   1350,
+   1770
+  ],
+  [
+   420,
+   630,
+   1350,
+   1770,
+   1890
+  ]
+ ],
+ "762": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   1410,
+   1530,
+   1920,
+   2250
+  ],
+  [
+   1410,
+   1530,
+   1920,
+   2250,
+   2550
+  ]
+ ],
+ "797": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   480,
+   570,
+   960,
+   1500
+  ],
+  [
+   480,
+   570,
+   960,
+   1500,
+   1740
+  ]
+ ],
+ "804": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   1110,
+   1320,
+   1680,
+   1830
+  ],
+  [
+   1110,
+   1320,
+   1680,
+   1830,
+   1980
+  ]
+ ],
+ "806": [
+  [
+   "Do first fold with both arms",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   870,
+   960,
+   1530
+  ],
+  [
+   870,
+   960,
+   1530,
+   1950
+  ]
+ ],
+ "814": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   540,
+   780,
+   1140,
+   1470
+  ],
+  [
+   540,
+   780,
+   1140,
+   1470,
+   1770
+  ]
+ ],
+ "816": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   720,
+   930,
+   1200,
+   1470
+  ],
+  [
+   720,
+   930,
+   1200,
+   1470,
+   1740
+  ]
+ ],
+ "819": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   570,
+   1110,
+   1410
+  ],
+  [
+   420,
+   570,
+   1110,
+   1410,
+   1890
+  ]
+ ],
+ "821": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   420,
+   720,
+   1230,
+   1470
+  ],
+  [
+   420,
+   720,
+   1230,
+   1470,
+   1950
+  ]
+ ],
+ "824": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   690,
+   900,
+   1260,
+   1440
+  ],
+  [
+   690,
+   900,
+   1260,
+   1440,
+   1890
+  ]
+ ],
+ "830": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   480,
+   750,
+   1230,
+   1440
+  ],
+  [
+   480,
+   750,
+   1230,
+   1440,
+   1860
+  ]
+ ],
+ "848": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   720,
+   870,
+   1380,
+   1590
+  ],
+  [
+   720,
+   870,
+   1380,
+   1590,
+   1980
+  ]
+ ],
+ "874": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   690,
+   840,
+   1260,
+   1590
+  ],
+  [
+   690,
+   840,
+   1260,
+   1590,
+   1830
+  ]
+ ],
+ "927": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   630,
+   1200,
+   1440
+  ],
+  [
+   450,
+   630,
+   1200,
+   1440,
+   1830
+  ]
+ ],
+ "934": [
+  [
+   "Do first fold with both arms",
+   "Slide t-shirt closer",
+   "Do second fold with both arms",
+   "Do third fold with one arm",
+   "Do final fold with one arm to make a nice square folded t-shirt"
+  ],
+  [
+   0,
+   450,
+   780,
+   1140,
+   1290
+  ],
+  [
+   450,
+   780,
+   1140,
+   1290,
+   1950
+  ]
+ ]
+}

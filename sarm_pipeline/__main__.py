@@ -9,6 +9,7 @@ Steps, in order (`all` runs them in sequence):
   eval          frame-by-frame evaluation on the test split
   episode-stage train the offline whole-episode stage labeler; reports val and test
   episode-stage-oof  k-fold out-of-fold predictions on train+val, to find episodes with bad labels
+  text          stage-name text embeddings for another stage list (stages.text_file, e.g. configs/hqf_v6.yaml)
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ import json
 from .config import load_config
 
 STEPS = ["fetch", "prep", "embed", "train-stage", "train-reward", "eval", "episode-stage"]
-EXTRA_STEPS = ["episode-stage-oof"]
+EXTRA_STEPS = ["episode-stage-oof", "text"]
 
 
 def run(step: str, cfg, resume: bool, split_name: str) -> None:
@@ -31,10 +32,9 @@ def run(step: str, cfg, resume: bool, split_name: str) -> None:
         split = make_split(cfg, select_episodes(cfg, ds))
         print(f"[prep] split {cfg.split.file}: " + ", ".join(f"{k} {len(v)}" for k, v in split.items()))
     elif step == "embed":
-        from .data import open_local, select_episodes
+        from .data import open_dataset, select_episodes
         from .embed import build_cache
-        from .v3 import V3Dataset
-        ds = open_local(cfg) if cfg.dataset.get("format") == "v2.1" else V3Dataset(cfg.dataset.root)
+        ds = open_dataset(cfg)          # v2.1, dataset.sessions or one v3.0 root
         build_cache(cfg, ds, select_episodes(cfg, ds))
     elif step == "train-stage":
         from .train import train_stage
@@ -54,6 +54,9 @@ def run(step: str, cfg, resume: bool, split_name: str) -> None:
     elif step == "episode-stage-oof":
         from .episode_stage import out_of_fold
         out_of_fold(cfg, int(cfg.episode_stage.get("folds", 5)))
+    elif step == "text":
+        from .embed import write_stage_text
+        write_stage_text(cfg)
 
 
 def main() -> None:

@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+vlm = ["anthropic>=2.24.0", "python-dotenv"]   # vlm_label label-claude (Claude API)
 
 [build-system]
 requires = ["setuptools>=68"]

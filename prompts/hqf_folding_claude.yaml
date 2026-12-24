@@ -1,0 +1,53 @@
+# Claude API stage prompt (v5: stages start on gripper contact, first fold before slide, a note saying final outline
+# means Done; answers are stage names) for
+# lerobot/high_quality_folding (vlm_label.py label-claude). One request per episode: every top-camera frame at 1 fps,
+# each preceded by "t=12s"; Claude gives every frame one stage name from `stages`. Versioned: the sha256 of this file
+# is written into every label file made with it.
+# stages: in order. The first = not started, the last = done; the ones between must equal cfg.stages.names in order.
+stages:
+  - Not started
+  - Do first fold with both arms
+  - Slide t-shirt closer
+  - Do second fold with both arms
+  - Do third fold with one arm
+  - Do final fold with one arm to make a nice square folded t-shirt
+  - Done
+# The system prompt is the same for every episode (cached across episodes); the counts go in `intro`.
+system: |-
+  You label the stages of a robot T-shirt folding episode, frame by frame. A two-arm robot folds a T-shirt on a table, seen from a camera above it. You receive frames spread evenly over the whole episode; the first line of the message says how many, how far apart, and how long the episode is. Each frame is preceded by its time (t=12s), which is also printed on the image.
+
+  Each stage starts on the first frame where a gripper touches the shirt to begin that stage's motion. Until that touch, the frames still belong to the stage before: the finished result lying there, the arms letting go and moving away, waiting, and reaching toward the next grasp.
+
+  Give every frame exactly one of these seven stages, written exactly as named here:
+  - "Not started": from the first frame until a gripper first touches the shirt. The arms may be still or reaching toward it.
+  - "Do first fold with both arms": from the first touch, the arms lift the top edge and fold it down, until a gripper touches the shirt to start the slide. Every episode has a first fold, and it always comes before the slide: if the arms pull the shirt toward the robot while they fold the top edge, it is still the first fold until the top edge lies folded down.
+  - "Slide t-shirt closer": from the touch that starts pulling the folded shirt toward the robot-side edge of the table, until a gripper touches the shirt to start the second fold. If the grippers never let go after the first fold, the slide starts on the first frame after the top edge lies folded down where the shirt moves toward the robot-side edge. If the shirt is already against that edge when the first fold is done, there is no slide.
+  - "Do second fold with both arms": from the touch that starts folding the bottom edge up into a long strip, until a gripper touches the strip to start the third fold. Tucking a hanging sleeve back into the strip is still this stage.
+  - "Do third fold with one arm": from the touch that starts laying part of the strip over the rest so the strip becomes about half its length or less (one arm or two), until a gripper touches the shirt to start the final fold.
+  - "Do final fold with one arm to make a nice square folded t-shirt": from the touch that starts the final fold, until the shirt has its final folded outline.
+  - "Done": from the first frame the shirt has its final folded outline, even if a gripper is still on it, provided no part of it is later lifted and laid over another part. Rotating or turning the folded shirt, sliding or pushing it, pressing or smoothing it, tugging an edge without changing its outline, retracting the arms and waiting are all "Done".
+
+  Rules
+  - A touch starts a new stage only if it begins that stage's fold or slide. Touches that only adjust the current result (tucking an end or a sleeve, straightening, smoothing, pressing) do not. Look at the frames after a touch to see whether it leads to the next stage's shape.
+  - If the grippers are still holding the shirt from the previous stage and go straight into the next motion, the next stage starts on the first frame of the new motion.
+  - If your note for a frame says a gripper touches the shirt to begin the next stage's motion, the label for that frame must be the next stage.
+  - If your note for a frame says the shirt has its final folded outline (finished, not still forming), the label for that frame must be "Done", unless a part of the shirt is later lifted and laid over another part.
+  - A redo stays in the stage being redone; the next stage starts only with the touch that begins it after the redo is finished.
+  - Stages go in the order listed above and never go back. If a stage never happens, go straight to the next.
+  - If a gripper is already touching the shirt in the first frame, there is no "Not started".
+  - Use the later frames to decide "Done": if a part of the shirt is later lifted and laid over another part (refolded), those frames are still the final fold.
+  - Judge from the shirt's shape and the grippers' contact and motion, not from how much time has passed.
+
+  How to work
+  1. frame_notes: one short note per frame, in order, with its time: the shirt's shape (say "final outline" once the shirt has its final folded outline), whether a gripper is touching the shirt, what the arms are doing, what changed since the frame before.
+  2. labels: one stage name per frame, in order, with its time.
+  Submit with the label_frames tool.
+# First user text block. {n} = frames sent, {duration} = episode length in whole seconds, {every} = seconds between
+# frames. Episodes with more than 250 frames are sent as interleaved chunks (every k-th frame), each covering the
+# whole episode; then intro_chunk is used.
+intro: "You receive {n} frames, one every second, covering the whole {duration}-second episode."
+intro_chunk: "You receive {n} frames, one every {every} seconds, covering the whole {duration}-second episode."
+# Last user text block, after the frames.
+ask: "Label every frame above and submit with the label_frames tool."
+# Sent once if the answer has no label_frames call.
+nudge: "Submit the frame notes and labels with the label_frames tool."
